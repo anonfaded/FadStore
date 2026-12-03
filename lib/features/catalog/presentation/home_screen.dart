@@ -639,6 +639,8 @@ class _PlatformFilter extends StatelessWidget {
     required this.onSelected,
   });
 
+  static const String _allValue = '__all_platforms__';
+
   final List<String> available;
   final String? selected;
   final ValueChanged<String?> onSelected;
@@ -653,22 +655,26 @@ class _PlatformFilter extends StatelessWidget {
         ? Icons.devices_rounded
         : _platformIcon(selected!);
 
-    return PopupMenuButton<String?>(
+    return PopupMenuButton<String>(
       tooltip: context.l10n.allPlatforms,
-      onSelected: onSelected,
+      onSelected: (value) => onSelected(value == _allValue ? null : value),
       itemBuilder: (context) => [
-        PopupMenuItem<String?>(
-          value: null,
+        PopupMenuItem<String>(
+          value: _allValue,
           child: Row(
             children: [
               const Icon(Icons.devices_rounded, size: 18),
               const SizedBox(width: 10),
               Text(context.l10n.allPlatforms),
+              if (selected == null) ...[
+                const Spacer(),
+                Icon(Icons.check_rounded, size: 18, color: scheme.primary),
+              ],
             ],
           ),
         ),
         for (final platform in available)
-          PopupMenuItem<String?>(
+          PopupMenuItem<String>(
             value: platform,
             child: Row(
               children: [
