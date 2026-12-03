@@ -1,0 +1,49 @@
+name: Deploy web teaser
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.1'
+          cache: true
+      - run: flutter pub get
+      - name: Build catalog manifest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: dart run tool/build_store.dart --base-url https://apps.fadseclab.com
+      - name: Build web preview
+        run: |
+          flutter build web --release \
+            --dart-define=FADSTORE_MANIFEST_URL=https://apps.fadseclab.com/v1/index.json \
+            --dart-define=FADSTORE_TEASER=true
+      - name: Assemble Pages site
+        run: |
+          mkdir -p _site/v1
+          cp -R build/web/. _site/
+          cp -R build/store/v1/. _site/v1/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,54 @@
+{
+  "id": "fadcat",
+  "package": "com.fadcat",
+  "name": "FadCat",
+  "summary": "Logcat viewer for Android development.",
+  "description": "FadCat reads Android logcat output with filtering and search, and exposes MCP automation for editor and agent workflows. It runs on Windows, Linux and macOS.",
+  "category": "Development",
+  "platforms": ["windows", "linux", "macos"],
+  "repo": "anonfaded/FadCat",
+  "release": {
+    "tag": "latest",
+    "assets": [
+      {
+        "platform": "windows",
+        "abi": "x86_64",
+        "pattern": "*Windows-Setup.exe",
+        "format": "exe"
+      },
+      {
+        "platform": "linux",
+        "abi": "x86_64",
+        "pattern": "*linux.deb",
+        "format": "deb"
+      },
+      {
+        "platform": "macos",
+        "abi": "universal",
+        "pattern": "*macOS.dmg",
+        "format": "dmg"
+      }
+    ]
+  },
+  "features": [
+    "Logcat viewer",
+    "Filtering and search",
+    "MCP automation",
+    "Windows, Linux and macOS builds"
+  ],
+  "permissions": [],
+  "developer": {
+    "name": "FadSec Lab",
+    "url": "https://fadseclab.com",
+    "email": "contact@fadseclab.com"
+  },
+  "links": {
+    "source": "https://github.com/anonfaded/FadCat",
+    "privacy": "https://fadseclab.com/privacy",
+    "terms": "https://fadseclab.com/terms"
+  },
+  "assets": {
+    "icon": "icon.png",
+    "screenshots": []
+  }
+}

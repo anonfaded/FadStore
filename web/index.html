@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FadStore — FadSec Lab apps</title>
+  <meta name="description" content="FadStore is the app catalog for FadSec Lab: browse, download and update Android and desktop apps.">
+  <meta name="author" content="FadSec Lab">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#0A0A0A">
+  <meta name="color-scheme" content="dark light">
+  <meta name="application-name" content="FadStore">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="canonical" href="https://apps.fadseclab.com/">
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="FadStore">
+  <meta property="og:title" content="FadStore — FadSec Lab apps">
+  <meta property="og:description" content="Browse, download and update FadSec Lab apps. Privacy today, tomorrow, forever.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://apps.fadseclab.com/">
+  <meta property="og:image" content="https://apps.fadseclab.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FadStore">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FadStore — FadSec Lab apps">
+  <meta name="twitter:description" content="Browse, download and update FadSec Lab apps.">
+  <meta name="twitter:image" content="https://apps.fadseclab.com/og-image.png">
+
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FadStore">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="flutter_bootstrap.js" as="script">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://fadseclab.com/#organization",
+        "name": "FadSec Lab",
+        "url": "https://fadseclab.com",
+        "logo": "https://apps.fadseclab.com/icons/Icon-512.png"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://apps.fadseclab.com/#website",
+        "url": "https://apps.fadseclab.com/",
+        "name": "FadStore",
+        "description": "Browse, download and update FadSec Lab apps.",
+        "publisher": { "@id": "https://fadseclab.com/#organization" }
+      },
+      {
+        "@type": "WebApplication",
+        "name": "FadStore",
+        "url": "https://apps.fadseclab.com/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Android, Web",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "publisher": { "@id": "https://fadseclab.com/#organization" }
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    @font-face {
+      font-family: 'Ubuntu';
+      src: url('assets/assets/fonts/Ubuntu-Regular.ttf') format('truetype');
+      font-weight: 400 800;
+      font-display: swap;
+    }
+    html, body { margin: 0; height: 100%; background: #0a0a0a; }
+    .boot {
+      position: fixed; inset: 0; display: flex; align-items: center;
+      justify-content: center; flex-direction: column; gap: 18px;
+      font-family: Ubuntu, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: rgba(255,255,255,.72); background: #0a0a0a;
+      transition: opacity .25s ease; z-index: 1;
+    }
+    .boot.hide { opacity: 0; pointer-events: none; }
+    .boot-mark {
+      width: 58px; height: 58px; border-radius: 17px;
+      display: block; object-fit: cover;
+      border: 1px solid #232323;
+      box-shadow: 0 12px 40px rgba(228,30,49,.28);
+    }
+    .boot-bar {
+      width: 132px; height: 3px; border-radius: 999px; overflow: hidden;
+      background: rgba(255,255,255,.08);
+    }
+    .boot-bar::after {
+      content: ""; display: block; width: 40%; height: 100%; border-radius: inherit;
+      background: #e41e31; animation: slide 1.1s ease-in-out infinite;
+    }
+    @keyframes slide {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(330%); }
+    }
+    noscript { color: #fff; font-family: system-ui, sans-serif; padding: 24px; }
+  </style>
+</head>
+<body>
+  <noscript>FadStore needs JavaScript to run. Download the Android app from the releases page.</noscript>
+  <div class="boot" id="boot">
+    <img class="boot-mark" src="icons/Icon-192.png" alt="" width="58" height="58">
+    <div class="boot-bar"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var boot = document.getElementById('boot');
+      if (boot) { boot.classList.add('hide'); setTimeout(function () { boot.remove(); }, 300); }
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

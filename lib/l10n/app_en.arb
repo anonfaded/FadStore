@@ -1,0 +1,325 @@
+{
+  "@@locale": "en",
+  "appTitle": "FadStore",
+  "tagline": "Privacy today, tomorrow, forever.",
+  "navStore": "Store",
+  "navUpdates": "Updates",
+  "navLibrary": "Library",
+  "navSettings": "Settings",
+  "searchApps": "Search apps",
+  "clearSearch": "Clear search",
+  "all": "All",
+  "allApps": "All apps",
+  "searchResults": "Search results",
+  "noSearchResults": "No apps found",
+  "noSearchResultsBody": "Try a different name or category.",
+  "appsCount": "{count, plural, =1{1 app} other{{count} apps}}",
+  "@appsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noAppsMatch": "No apps match",
+  "noAppsMatchBody": "Try another name or category.",
+  "refreshCatalog": "Refresh catalog",
+  "offlineCatalog": "Offline — showing the saved catalog",
+  "featured": "Featured",
+  "maintenanceTitle": "FadStore is under maintenance",
+  "maintenanceBody": "Please check back soon.",
+  "checkAgain": "Check again",
+  "couldNotLoadStore": "Could not load the store",
+  "tryAgain": "Try again",
+  "pageNotFound": "Page not found",
+  "backToStore": "Back to store",
+  "back": "Back",
+  "appDetails": "App details",
+  "appNotFound": "App not found",
+  "appNotFoundBody": "This app is no longer in the catalog.",
+  "version": "Version",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "size": "Size",
+  "updated": "Updated",
+  "minAndroid": "Min Android",
+  "apiLevel": "API {api}",
+  "@apiLevel": {
+    "placeholders": {
+      "api": {
+        "type": "int"
+      }
+    }
+  },
+  "screenshots": "Screenshots",
+  "aboutThisApp": "About this app",
+  "whatsNew": "What’s new",
+  "features": "Features",
+  "downloads": "Downloads",
+  "download": "Download",
+  "permissions": "Permissions",
+  "permissionsCount": "{count, plural, =1{1 declared permission} other{{count} declared permissions}}",
+  "@permissionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "developer": "Developer",
+  "website": "Website",
+  "email": "Email",
+  "privacy": "Privacy",
+  "terms": "Terms",
+  "source": "Source",
+  "ratingsReviews": "Ratings & reviews",
+  "noRatingsYet": "No ratings yet",
+  "reviewsComingSoon": "Reviews are coming soon",
+  "reviewsComingSoonBody": "Ratings and reviews will be available once accounts and the backend are in place.",
+  "close": "Close",
+  "screenshotCounter": "{current} / {total}",
+  "@screenshotCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "unavailable": "Unavailable",
+  "viewOnWeb": "View on web",
+  "verifying": "Verifying",
+  "installing": "Installing",
+  "retry": "Retry",
+  "open": "Open",
+  "update": "Update",
+  "install": "Install",
+  "downloading": "Downloading",
+  "installProblemTitle": "Install failed",
+  "installProblemNoAndroidBuild": "No Android build is available for this app.",
+  "installProblemPermission": "Allow installs from FadStore, then try again.",
+  "installProblemNoCompatibleBuild": "No compatible build was found for this device.",
+  "installProblemPackageMismatch": "The downloaded file does not match the catalog package.",
+  "installProblemOlderBuild": "The downloaded build is older than the catalog version.",
+  "installProblemSignerMismatch": "The downloaded build is signed with an unexpected certificate.",
+  "installProblemTimeout": "The download timed out. Try again.",
+  "installProblemConnection": "Could not reach the download server.",
+  "installProblemServer": "The download server returned {status}.",
+  "@installProblemServer": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "installProblemDownloadFailed": "The download failed.",
+  "installProblemInstallerRejected": "The installer rejected the APK.",
+  "installProblemUninstallFailed": "Could not uninstall the app.",
+  "installProblemLaunchFailed": "Could not open the app.",
+  "installProblemNoDownload": "No download is available for this app.",
+  "installProblemBrowserFailed": "Could not open the download in the browser.",
+  "updatesAndroidOnly": "Updates are Android-only",
+  "updatesAndroidOnlyBody": "Installed apps are managed by the Android client. On the web, download the latest build from an app page.",
+  "updatesTitle": "Updates",
+  "noNewerBuilds": "No newer builds are available.",
+  "updatesAvailable": "{count, plural, =1{1 app can be updated.} other{{count} apps can be updated.}}",
+  "@updatesAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkForUpdates": "Check for updates",
+  "allAppsUpToDate": "All apps are up to date",
+  "newReleasesHere": "New releases will appear here.",
+  "browseStore": "Browse the store",
+  "installed": "Installed",
+  "installedVersionLabel": "Installed {version}",
+  "@installedVersionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "installedToLatest": "{installed} → {latest}",
+  "@installedToLatest": {
+    "placeholders": {
+      "installed": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryTitle": "Library",
+  "librarySubtitle": "Apps installed from the catalog.",
+  "couldNotReadInstalledApps": "Could not read installed apps.",
+  "libraryAndroidOnly": "Library lives in the Android app",
+  "libraryAndroidOnlyBody": "Install, open and remove apps from the Android client. The web store is for browsing and downloads.",
+  "refreshInstalled": "Refresh installed apps",
+  "noInstalledApps": "No installed apps",
+  "noInstalledAppsBody": "Apps you install from FadStore appear here with open and uninstall actions.",
+  "uninstall": "Uninstall",
+  "uninstallTitle": "Uninstall {app}?",
+  "@uninstallTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "uninstallBody": "The app and its data will be removed from this device.",
+  "cancel": "Cancel",
+  "accountTitle": "Account",
+  "accountSubtitle": "Your FadSec ID and app settings.",
+  "accountCardTitle": "FadSec ID",
+  "accountCardBody": "Sign in and leave reviews. Coming soon.",
+  "settingsTitle": "Settings",
+  "settingsSubtitle": "Store, appearance and diagnostics.",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "dark": "Dark",
+  "light": "Light",
+  "system": "System",
+  "catalog": "Catalog",
+  "lastUpdated": "Last updated",
+  "notLoadedYet": "Not loaded yet",
+  "fetchLatestManifest": "Fetch the latest manifest.",
+  "clearSavedCatalog": "Clear saved catalog",
+  "clearSavedCatalogBody": "Removes the offline copy. The next load fetches the manifest again.",
+  "installation": "Installation",
+  "unknownAppSources": "Unknown app sources",
+  "unknownAppSourcesBody": "Android needs permission to install APKs from FadStore.",
+  "openAction": "Open",
+  "desktopDownloads": "Desktop downloads",
+  "desktopDownloadsBody": "Download builds from an app page. Installation is handled by your operating system.",
+  "apkVerification": "APK verification",
+  "apkVerificationBody": "Downloads are checked against the manifest SHA-256 and the pinned signing certificate before install.",
+  "about": "About",
+  "website": "Website",
+  "sourceCode": "Source code",
+  "reportIssue": "Report an issue",
+  "privacy": "Privacy",
+  "license": "License",
+  "gplLicense": "GNU General Public License v3.0",
+  "clearCatalogTitle": "Clear saved catalog?",
+  "clearCatalogBody": "The offline copy will be removed and fetched again.",
+  "clear": "Clear",
+  "catalogReloaded": "Catalog reloaded.",
+  "platformAndroid": "Android",
+  "platformIos": "iOS",
+  "platformWindows": "Windows",
+  "platformLinux": "Linux",
+  "platformMacos": "macOS",
+  "platformWeb": "Web",
+  "getForIos": "Get for iOS",
+  "get": "Get",
+  "view": "View",
+  "notAvailableShort": "—",
+  "notAvailableForPlatform": "Not available for this platform",
+  "downloadApk": "Download APK",
+  "comingSoon": "Coming soon",
+  "availableOn": "Available on",
+  "desktopBuild": "Desktop build",
+  "androidBuild": "Android build",
+  "iosBuild": "iOS app",
+  "openOnWeb": "Open on web",
+  "androidDownloadNote": "Android only. Allow installs from unknown sources after downloading.",
+  "allPlatforms": "All platforms",
+  "platformFilterDesktop": "Desktop",
+  "otherDownloads": "Other platforms",
+  "viewInStore": "View in store",
+  "unknownValue": "Unknown",
+  "notAvailable": "Not available",
+  "storeSectionApps": "Apps",
+  "refresh": "Refresh",
+  "viewApp": "View app",
+  "appCountLabel": "app",
+  "appsCountLabel": "apps",
+  "installSectionTitle": "Install",
+  "downloadSectionTitle": "Download",
+  "openSettings": "Open settings",
+  "leavingAppBody": "You are about to open this link outside FadStore.",
+  "emailLinkBody": "This opens your email app.",
+  "downloadLinkBody": "This opens the download in your browser.",
+  "openLink": "Open",
+  "copyLink": "Copy",
+  "linkCopied": "Link copied.",
+  "couldNotOpenLink": "Could not open the link.",
+  "openDownloadTitle": "Download {app}?",
+  "@openDownloadTitle": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "openIosTitle": "Open the iOS listing?",
+  "openWebsiteTitle": "Open website?",
+  "openSourceTitle": "Open source repository?",
+  "openPrivacyTitle": "Open privacy policy?",
+  "openTermsTitle": "Open terms of service?",
+  "openEmailTitle": "Send an email?",
+  "openIssueTitle": "Open the issue tracker?",
+  "openStorePageTitle": "Open this app on the web?",
+  "teaserTitle": "FadStore for web",
+  "teaserBody": "The full catalog is almost ready. Browse every FadSec Lab app, install on Android, and download for your computer.",
+  "teaserComingSoon": "Coming soon.",
+  "teaserNotice": "Web preview. The full catalog is coming soon.",
+  "teaserLabel": "PREVIEW",
+  "webConsentPrefix": "By using this website, you agree to our",
+  "exitConfirm": "Press back again to exit.",
+  "webConsentGotIt": "Got it",
+  "onboardingNext": "Continue",
+  "onboardingStart": "Start browsing",
+  "onboardingStep": "Step {current} of {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingTitleOne": "Every FadSec Lab app\nyou love.",
+  "onboardingBodyOne": "Browse, install, and update them in one place.",
+  "onboardingBodyOneWeb": "Browse and download the apps you love.",
+  "onboardingTitleTwo": "Privacy by design.",
+  "onboardingBodyTwo": "No tracking. No ads. Open source.",
+  "onboardingTitleThree": "Finish setup.",
+  "onboardingBodyThree": "Allow app installs and download notifications.",
+  "onboardingBodyInstallOnly": "Allow app installs to finish.",
+  "onboardingBodyNotificationsOnly": "Allow download notifications to finish.",
+  "onboardingTitleReady": "You're all set.",
+  "onboardingBodyThreeReady": "App installs and download notifications are granted.",
+  "onboardingTitleWeb": "You're all set.",
+  "onboardingBodyWeb": "Downloads open in your browser. No setup needed.",
+  "onboardingNoTrackers": "No trackers",
+  "onboardingNoDataSharing": "No data sharing",
+  "onboardingNoAds": "No ads",
+  "onboardingAgree": "I agree to the",
+  "onboardingAnd": "and",
+  "onboardingPrivacyPolicy": "Privacy Policy",
+  "onboardingTermsOfService": "Terms of Service",
+  "onboardingNotifications": "Download notifications",
+  "onboardingNotificationsBody": "Shows progress while an app downloads.",
+  "onboardingInstalls": "Install apps",
+  "onboardingInstallsBody": "Allow FadStore to install apps.",
+  "onboardingGranted": "Granted",
+  "onboardingAllow": "Allow",
+  "onboardingOpenSettings": "Open settings",
+  "showOnboarding": "Replay intro"
+}

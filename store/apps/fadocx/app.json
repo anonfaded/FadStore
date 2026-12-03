@@ -1,0 +1,48 @@
+{
+  "id": "fadocx",
+  "package": "com.fadseclab.fadocx",
+  "name": "Fadocx",
+  "summary": "Offline document viewer with OCR.",
+  "description": "Fadocx opens PDFs, Office documents and images on Android without uploading files to a server. It includes OCR and desktop-class rendering for large documents.",
+  "category": "Documents",
+  "platforms": ["android"],
+  "repo": "anonfaded/Fadocx",
+  "release": {
+    "tag": "latest",
+    "assets": [
+      {
+        "platform": "android",
+        "abi": "arm64-v8a",
+        "pattern": "*-arm64-v8a.apk",
+        "format": "apk",
+        "minSdk": 26
+      }
+    ]
+  },
+  "features": [
+    "Offline document viewing",
+    "OCR for scanned pages",
+    "Desktop-class rendering",
+    "No file uploads or tracking"
+  ],
+  "permissions": [],
+  "developer": {
+    "name": "FadSec Lab",
+    "url": "https://fadseclab.com",
+    "email": "contact@fadseclab.com"
+  },
+  "links": {
+    "source": "https://github.com/anonfaded/Fadocx",
+    "privacy": "https://fadseclab.com/privacy",
+    "terms": "https://fadseclab.com/terms"
+  },
+  "assets": {
+    "icon": "icon.png",
+    "banner": "banner.png",
+    "screenshots": [
+      "screenshots/1.png",
+      "screenshots/2.png",
+      "screenshots/3.png"
+    ]
+  }
+}

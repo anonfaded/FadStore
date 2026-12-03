@@ -1,0 +1,72 @@
+{
+  "id": "fadcam",
+  "package": "com.fadcam",
+  "name": "FadCam",
+  "summary": "Background video recorder for Android.",
+  "description": "FadCam records video in the background while you use other apps. It supports screen recording, live streaming and remote camera control, with configurable resolution, bitrate, audio and storage options.",
+  "category": "Video",
+  "platforms": ["android", "ios"],
+  "repo": "anonfaded/FadCam",
+  "release": {
+    "tag": "latest",
+    "assets": [
+      {
+        "platform": "android",
+        "abi": "arm64-v8a",
+        "pattern": "*-arm64-v8a.apk",
+        "format": "apk",
+        "minSdk": 28
+      },
+      {
+        "platform": "android",
+        "abi": "armeabi-v7a",
+        "pattern": "*-armeabi-v7a.apk",
+        "format": "apk",
+        "minSdk": 28
+      },
+      {
+        "platform": "android",
+        "abi": "universal",
+        "pattern": "*-universal.apk",
+        "format": "apk",
+        "minSdk": 28
+      }
+    ]
+  },
+  "signingCertSha256": "999e27d8ee66a67319db6827e0f8549c37624601b86f0108c6970413279ef1d4",
+  "features": [
+    "Background video recording",
+    "Screen recording",
+    "Live streaming",
+    "Remote camera control",
+    "Configurable resolution, bitrate and audio"
+  ],
+  "permissions": [
+    { "name": "CAMERA", "reason": "Records video." },
+    { "name": "RECORD_AUDIO", "reason": "Includes audio in recordings." },
+    { "name": "FOREGROUND_SERVICE", "reason": "Keeps recording active in the background." },
+    { "name": "POST_NOTIFICATIONS", "reason": "Shows recording status." },
+    { "name": "INTERNET", "reason": "Used for live streaming and updates." }
+  ],
+  "developer": {
+    "name": "FadSec Lab",
+    "url": "https://fadseclab.com",
+    "email": "contact@fadseclab.com"
+  },
+  "links": {
+    "source": "https://github.com/anonfaded/FadCam",
+    "privacy": "https://fadseclab.com/privacy",
+    "terms": "https://fadseclab.com/terms",
+    "ios": "https://apps.apple.com/us/app/fadcam-dashcam-bodycam/id6778121848"
+  },
+  "assets": {
+    "icon": "icon.png",
+    "banner": "banner.png",
+    "screenshots": [
+      "screenshots/1.png",
+      "screenshots/2.png",
+      "screenshots/3.png",
+      "screenshots/4.png"
+    ]
+  }
+}

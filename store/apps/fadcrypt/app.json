@@ -1,0 +1,52 @@
+{
+  "id": "fadcrypt",
+  "package": "com.fadcrypt",
+  "name": "FadCrypt",
+  "summary": "Local app and file encryption for Windows and Linux.",
+  "description": "FadCrypt encrypts applications and files locally. It does not upload keys or data to a server, and the source is available on GitHub.",
+  "category": "Security",
+  "platforms": ["windows", "linux"],
+  "repo": "anonfaded/FadCrypt",
+  "release": {
+    "tag": "latest",
+    "assets": [
+      {
+        "platform": "windows",
+        "abi": "x86_64",
+        "pattern": "*Setup*.exe",
+        "format": "exe"
+      },
+      {
+        "platform": "linux",
+        "abi": "x86_64",
+        "pattern": "*.deb",
+        "format": "deb"
+      }
+    ]
+  },
+  "features": [
+    "Application encryption",
+    "File encryption",
+    "Local-only processing",
+    "Open source"
+  ],
+  "permissions": [],
+  "developer": {
+    "name": "FadSec Lab",
+    "url": "https://fadseclab.com",
+    "email": "contact@fadseclab.com"
+  },
+  "links": {
+    "source": "https://github.com/anonfaded/FadCrypt",
+    "privacy": "https://fadseclab.com/privacy",
+    "terms": "https://fadseclab.com/terms"
+  },
+  "assets": {
+    "icon": "icon.png",
+    "banner": "banner.png",
+    "screenshots": [
+      "screenshots/1.png",
+      "screenshots/2.png"
+    ]
+  }
+}
