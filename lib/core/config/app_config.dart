@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Central, compile-time-overridable configuration for FadStore.
 ///
 /// There is one catalog source: the manifest at
@@ -26,8 +28,15 @@ class AppConfig {
     'FADSTORE_MANIFEST_URL',
   );
 
-  static String get manifestUrl =>
-      _manifestUrlOverride.isEmpty ? defaultManifestUrl : _manifestUrlOverride;
+  static String get manifestUrl {
+    if (_manifestUrlOverride.isNotEmpty) return _manifestUrlOverride;
+    if (kIsWeb) {
+      // Web always reads the manifest from its own origin. Local dev serves
+      // web/v1 from the Flutter dev server; production serves it from Pages.
+      return Uri.base.resolve('/v1/index.json').toString();
+    }
+    return defaultManifestUrl;
+  }
 
   static const String githubUrl = 'https://github.com/anonfaded/FadStore';
   static const String issuesUrl =

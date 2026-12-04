@@ -50,3 +50,6 @@ app.*.map.json
 # Local store-builder cache
 .cache/
 android/.kotlin/
+
+# Local web manifest served by `flutter run -d web-server`
+web/v1/
