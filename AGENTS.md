@@ -73,17 +73,21 @@ Device testing and release steps:
 - Use `AppSpacing` and `AppRadius` for shared spacing and corners.
 - Platform UI is concrete: Android, iOS, Windows, macOS, Linux. Never collapse
   them into one "desktop" action.
-- Web is store-only: no Updates, Library, Account or Settings. Those routes
-  redirect to `/`. Web always uses `WebSidebar`; the top header is only for app
-  details.
-- Web sidebar: brand + platform dropdown, search, dynamic category chips and a
-  QR card pinned at the bottom. Filters do not live in the body. Footer links
-  and copyright live in the full-width page footer, not the sidebar.
-- Web text must stay selectable. Do not add mouse to `dragDevices` on web, and
-  keep the content inside `SelectionArea`. Exclude interactive chrome (sidebar,
-  cards, footer) from selection.
-- Pinch zoom is a requirement: keep the viewport user-scalable and
-  `touch-action: pinch-zoom` on the engine surface.
+- Web exposes Store and Account. Account is the single hub: FadSec ID at the
+  top, settings below. Updates and Library are Android-only and redirect to
+  `/`; `/settings` redirects to `/account`.
+- Desktop web uses `WebSidebar`; below 1000px it becomes the custom two-line
+  hamburger drawer. The sidebar header carries the platform dropdown, search,
+  dynamic category chips, Account and the QR card. The top header is only for
+  app details.
+- Android keeps its platform picker in the header and its category chips in the
+  body. Web moves both to the sidebar.
+- Web text must stay selectable everywhere, including the sidebar, cards and
+  footer. Do not add mouse to `dragDevices` on web. Keep selectable content text
+  on `onSurface` so dark-theme selection is white on the theme primary.
+- Pinch zoom is native: Flutter 3.50 configures `maximum-scale=5.0`; the web
+  shell uses a native `InteractiveViewer`. Do not add `touch-action` CSS hacks.
+- The QR uses the brand colour, circular modules/eyes and a circular icon.
 - Hover uses neutral surface colours, never primary/red.
 - App cards are a single tap target. Do not add nested action buttons.
 - English is the only shipping locale. Keep the ARB structure ready for more.
