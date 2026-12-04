@@ -11,7 +11,7 @@ import '../../../core/platform/package_bridge.dart';
 import '../../../core/platform/package_models.dart';
 import '../../../core/platform/platform_providers.dart';
 import '../../../core/providers/core_providers.dart';
-import '../../catalog/domain/catalog_models.dart';
+import '../../store/domain/store_models.dart';
 import 'installed_providers.dart';
 
 enum InstallPhase { downloading, verifying, installing, awaitingUser, error }
@@ -71,7 +71,7 @@ class InstallController extends Notifier<Map<String, InstallTaskState>> {
   Map<String, InstallTaskState> build() => const {};
 
   Future<void> install(
-    CatalogApp app, {
+    StoreApp app, {
     String? downloadingText,
     String? installingText,
   }) async {
@@ -257,7 +257,7 @@ class InstallController extends Notifier<Map<String, InstallTaskState>> {
   }
 
   Future<void> _awaitInstall(
-    CatalogApp app,
+    StoreApp app,
     InstalledPackage? before,
     PackageBridge bridge,
   ) async {
@@ -278,7 +278,7 @@ class InstallController extends Notifier<Map<String, InstallTaskState>> {
     await ref.read(installedAppsProvider.notifier).refresh();
   }
 
-  Future<void> uninstall(CatalogApp app) async {
+  Future<void> uninstall(StoreApp app) async {
     final bridge = ref.read(packageBridgeProvider);
     if (!bridge.isAndroid) return;
     try {
@@ -302,7 +302,7 @@ class InstallController extends Notifier<Map<String, InstallTaskState>> {
     }
   }
 
-  Future<void> launch(CatalogApp app) async {
+  Future<void> launch(StoreApp app) async {
     final bridge = ref.read(packageBridgeProvider);
     if (!bridge.isAndroid) return;
     try {
@@ -318,7 +318,7 @@ class InstallController extends Notifier<Map<String, InstallTaskState>> {
     }
   }
 
-  Future<void> downloadInBrowser(CatalogApp app, {AppVariant? variant}) async {
+  Future<void> downloadInBrowser(StoreApp app, {AppVariant? variant}) async {
     final selected =
         variant ??
         app.defaultVariantForPlatform(_webPlatform) ??
@@ -359,7 +359,7 @@ class InstallController extends Notifier<Map<String, InstallTaskState>> {
     if (state[appId]?.phase == InstallPhase.error) _remove(appId);
   }
 
-  AppVariant? _firstVariant(CatalogApp app) {
+  AppVariant? _firstVariant(StoreApp app) {
     if (app.variants.isEmpty) return null;
     return app.variants.first;
   }

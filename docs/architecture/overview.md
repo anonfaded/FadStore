@@ -5,8 +5,8 @@ Status: MVP implementation. Android + web only.
 
 ## Scope
 
-- Android app: browse the catalog, install and update FadSec Lab Android apps.
-- Web app: the full FadSec Lab catalog, including desktop apps. Android apps
+- Android app: browse the store, install and update FadSec Lab Android apps.
+- Web app: the full FadSec Lab store, including desktop apps. Android apps
   expose APK downloads; desktop apps expose their platform builds. Shareable
   app pages and deep links.
 - iOS apps are listed with a link to their iOS listing; installation stays on
@@ -17,7 +17,7 @@ Status: MVP implementation. Android + web only.
 
 ## Design principles
 
-- One catalog request per refresh, with ETag revalidation.
+- One store request per refresh, with ETag revalidation.
 - CI resolves releases and writes the static manifest; clients never call
   `api.github.com`.
 - Installation uses a native `PackageInstaller` session and verifies the APK
@@ -48,7 +48,7 @@ Runtime:
 - `dio` - manifest fetch, APK download, progress/cancel.
 - `shared_preferences` - manifest/ETag/settings cache.
 - `path_provider` - APK download directory (Android only).
-- `cached_network_image` - catalog images.
+- `cached_network_image` - store images.
 - `url_launcher` - external links and web downloads.
 - `package_info_plus` - About screen.
 - `intl` - dates and numbers.
@@ -72,7 +72,7 @@ layers so each can be replaced without touching the store screens.
 
 ## Roadmap
 
-- MVP: catalog, detail, install/update/open/uninstall, web catalog.
+- MVP: store, detail, install/update/open/uninstall, web store.
 - Phase 2: signed manifest, CI generator, WorkManager background checks,
   notifications, update all, split APKs.
 - Phase 3: Supabase-backed accounts, reviews and ratings; admin moderation.
@@ -81,6 +81,6 @@ layers so each can be replaced without touching the store screens.
 ## See also
 
 - [Store manifest](store-manifest.md)
-- [Catalog, updates and installs](../features/catalog.md)
+- [Store, updates and installs](../features/store.md)
 - [Development setup](../development/setup.md)
 - [Releasing](../development/releasing.md)

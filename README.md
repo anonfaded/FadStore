@@ -2,12 +2,12 @@
 
 **Privacy today, tomorrow, forever.**
 
-FadStore is the app catalog for FadSec Lab apps. It runs on Android and the web
+FadStore is the app store for FadSec Lab apps. It runs on Android and the web
 from one Flutter codebase.
 
-- **Android:** browse the catalog, install and update Android builds, open and
+- **Android:** browse the store, install and update Android builds, open and
   remove installed apps.
-- **Web:** the full catalog. Android APKs, iOS listing links, and Windows,
+- **Web:** the full store. Android APKs, iOS listing links, and Windows,
   macOS and Linux installers.
 - **iOS:** no client. iOS apps are listed with a link to their iOS listing;
   FadStore does not install or update them.
@@ -40,7 +40,7 @@ and will remain marked as coming soon until then.
 lib/            Flutter application
   app/          app widget, router, theme
   core/         config, network, platform bridge, storage, utils
-  features/     catalog, detail, install, updates, library, settings, shell
+  features/     store, detail, install, updates, library, settings, shell
   l10n/         ARB source and generated localizations
 store/          store.json, apps/<id>/app.json and local artwork
 tool/           build_store.dart

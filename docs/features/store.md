@@ -1,6 +1,6 @@
-# Catalog, updates and installs
+# Store, updates and installs
 
-How the client loads the catalog, checks installed versions and installs
+How the client loads the store, checks installed versions and installs
 Android builds.
 
 
@@ -11,8 +11,8 @@ lib/
   app/                   # app widget, router, theme
   core/                  # config, network, platform bridge, storage, utils
   features/
-    catalog/
-      domain/            # CatalogApp, CatalogSnapshot, repository contract
+    store/
+      domain/            # StoreApp, StoreSnapshot, repository contract
       data/              # manifest source, cache, repository impl
       presentation/      # Riverpod controllers, screens, widgets
     app_detail/
@@ -33,7 +33,7 @@ Rules:
 
 ### Refresh policy
 
-- Show cached catalog immediately.
+- Show cached store immediately.
 - On startup: use cache younger than 15 minutes; refresh in the background
   otherwise.
 - On resume: refresh if older than 6 hours.
@@ -44,8 +44,8 @@ Rules:
 
 ### Update checks
 
-1. Load catalog.
-2. One native call returns installed versions for all catalog package names.
+1. Load store.
+2. One native call returns installed versions for all store package names.
 3. An app is updatable when `installed.versionCode < manifest.version.code`.
 4. Store results in memory; refresh after install/uninstall and on resume
    (throttled).
@@ -70,7 +70,7 @@ user taps Install
 - Signing certificate pinning is enforced when the manifest provides
   `signingCertSha256`.
 - Phase 2: signed manifest (Ed25519), so a compromised host cannot serve a
-  modified catalog.
+  modified store.
 
 ### Web
 

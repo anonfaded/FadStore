@@ -17,12 +17,12 @@ top-level folder requires updating this file and `home.md`.
 
 - Lowercase, hyphen-separated: `store-manifest.md`.
 - No underscores, spaces or capitals; `AGENTS.md` is the only exception.
-- Don't repeat the folder name: `architecture/catalog.md`, not
-  `catalog-architecture.md`.
+- Don't repeat the folder name: `architecture/store.md`, not
+  `store-architecture.md`.
 
 ## Links
 
-- Relative Markdown links only: `../features/catalog.md`.
+- Relative Markdown links only: `../features/store.md`.
 - Link related pages instead of duplicating content.
 - Keep `home.md` entries in sync with renames and deletions.
 

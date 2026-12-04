@@ -22,8 +22,8 @@ class StoreInfo {
 }
 
 @immutable
-class CatalogSnapshot {
-  const CatalogSnapshot({
+class StoreSnapshot {
+  const StoreSnapshot({
     required this.store,
     required this.apps,
     required this.fetchedAt,
@@ -32,7 +32,7 @@ class CatalogSnapshot {
   });
 
   final StoreInfo store;
-  final List<CatalogApp> apps;
+  final List<StoreApp> apps;
   final DateTime fetchedAt;
   final DateTime? generatedAt;
 
@@ -40,14 +40,14 @@ class CatalogSnapshot {
   /// the verified local cache.
   final bool isOffline;
 
-  CatalogSnapshot copyWith({
+  StoreSnapshot copyWith({
     StoreInfo? store,
-    List<CatalogApp>? apps,
+    List<StoreApp>? apps,
     DateTime? fetchedAt,
     DateTime? generatedAt,
     bool? isOffline,
   }) {
-    return CatalogSnapshot(
+    return StoreSnapshot(
       store: store ?? this.store,
       apps: apps ?? this.apps,
       fetchedAt: fetchedAt ?? this.fetchedAt,
@@ -56,7 +56,7 @@ class CatalogSnapshot {
     );
   }
 
-  CatalogApp? appById(String id) {
+  StoreApp? appById(String id) {
     final needle = id.toLowerCase();
     for (final app in apps) {
       if (app.id.toLowerCase() == needle) return app;
@@ -75,7 +75,7 @@ class CatalogSnapshot {
     return result;
   }
 
-  List<CatalogApp> search(String query, {String? category}) {
+  List<StoreApp> search(String query, {String? category}) {
     final needle = query.trim().toLowerCase();
     return apps
         .where((app) {
@@ -94,7 +94,7 @@ class CatalogSnapshot {
         .toList(growable: false);
   }
 
-  static CatalogSnapshot fromManifestJson(
+  static StoreSnapshot fromManifestJson(
     Map<String, dynamic> json, {
     required DateTime fetchedAt,
     bool isOffline = false,
@@ -109,16 +109,16 @@ class CatalogSnapshot {
           )
         : StoreInfo.empty;
 
-    final apps = <CatalogApp>[];
+    final apps = <StoreApp>[];
     final seen = <String>{};
     for (final entry in _list(json['apps'])) {
-      final app = CatalogApp.fromManifestJson(entry);
+      final app = StoreApp.fromManifestJson(entry);
       if (app == null) continue;
       if (!seen.add(app.id)) continue;
       apps.add(app);
     }
 
-    return CatalogSnapshot(
+    return StoreSnapshot(
       store: store,
       apps: List.unmodifiable(apps),
       fetchedAt: fetchedAt,
@@ -129,8 +129,8 @@ class CatalogSnapshot {
 }
 
 @immutable
-class CatalogApp {
-  const CatalogApp({
+class StoreApp {
+  const StoreApp({
     required this.id,
     required this.packageName,
     required this.name,
@@ -191,8 +191,7 @@ class CatalogApp {
             platform == 'windows' || platform == 'linux' || platform == 'macos',
       )
       .toList(growable: false);
-  String? get iosListingUrl =>
-      links['ios'] ?? links['iosListing'] ?? links['appStore'];
+  String? get iosListingUrl => links['ios'] ?? links['iosListing'];
   String get heroTag => 'app-icon-$id';
 
   List<AppVariant> get androidVariants => variantsForPlatform('android');
@@ -238,7 +237,7 @@ class CatalogApp {
     return null;
   }
 
-  static CatalogApp? fromManifestJson(Map<String, dynamic> json) {
+  static StoreApp? fromManifestJson(Map<String, dynamic> json) {
     final id = _string(json['id']).trim().toLowerCase();
     final packageName = _string(json['package']).trim();
     final name = _string(json['name']).trim();
@@ -268,7 +267,7 @@ class CatalogApp {
     final platforms = _stringList(json['platforms']);
     final links = _stringMap(json['links']);
 
-    return CatalogApp(
+    return StoreApp(
       id: id,
       packageName: packageName,
       name: name,
@@ -412,7 +411,7 @@ String normalizeAbi(String abi) {
   }
 }
 
-// Tolerant parsing helpers. Catalog files are hand-edited and must never crash
+// Tolerant parsing helpers. Store files are hand-edited and must never crash
 // the client over one missing field.
 String _string(Object? value, [String fallback = '']) {
   if (value is String) return value;

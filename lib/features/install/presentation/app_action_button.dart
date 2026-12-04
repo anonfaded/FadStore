@@ -8,7 +8,7 @@ import '../../../core/extensions/l10n.dart';
 import '../../../core/platform/platform_providers.dart';
 import '../../../core/utils/version.dart';
 import '../../../shared/widgets/motion.dart';
-import '../../catalog/domain/catalog_models.dart';
+import '../../store/domain/store_models.dart';
 import 'install_controller.dart';
 import 'install_problem_text.dart';
 import 'installed_providers.dart';
@@ -21,7 +21,7 @@ class AppActionButton extends ConsumerWidget {
     this.showErrors = false,
   });
 
-  final CatalogApp app;
+  final StoreApp app;
   final bool compact;
   final bool showErrors;
 
@@ -271,7 +271,7 @@ class AppActionButton extends ConsumerWidget {
     }
   }
 
-  void _install(BuildContext context, WidgetRef ref, CatalogApp app) {
+  void _install(BuildContext context, WidgetRef ref, StoreApp app) {
     ref
         .read(installControllerProvider.notifier)
         .install(
@@ -284,7 +284,7 @@ class AppActionButton extends ConsumerWidget {
   Future<void> _download(
     BuildContext context,
     WidgetRef ref,
-    CatalogApp app,
+    StoreApp app,
     AppVariant? variant,
   ) async {
     final selected = variant ?? app.defaultAndroidVariant;

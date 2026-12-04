@@ -2,7 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/utils/formatters.dart';
-import '../../features/catalog/domain/catalog_models.dart';
+import '../../features/store/domain/store_models.dart';
 import 'motion.dart';
 
 class AppIcon extends StatelessWidget {
@@ -13,7 +13,7 @@ class AppIcon extends StatelessWidget {
     this.radius = 16,
   });
 
-  final CatalogApp app;
+  final StoreApp app;
   final double size;
   final double radius;
 
@@ -46,7 +46,7 @@ class AppIcon extends StatelessWidget {
 class _Fallback extends StatelessWidget {
   const _Fallback({required this.app, required this.size});
 
-  final CatalogApp app;
+  final StoreApp app;
   final double size;
 
   @override
@@ -83,7 +83,7 @@ class AppBanner extends StatelessWidget {
     this.radius = 24,
   });
 
-  final CatalogApp app;
+  final StoreApp app;
   final double height;
   final double radius;
 

@@ -3,10 +3,10 @@
 ## Current web teaser
 
 The web preview is the real Flutter web app built with
-`--dart-define=FADSTORE_TEASER=true`. It keeps the full catalog layout and
+`--dart-define=FADSTORE_TEASER=true`. It keeps the full store layout and
 shows a compact "Web preview / coming soon" notice in the body. The manual
 workflow `.github/workflows/pages-teaser.yml` deploys it together with the
-catalog manifest at `/v1/index.json` and `/v1/assets/`. The Android app keeps
+store manifest at `/v1/index.json` and `/v1/assets/`. The Android app keeps
 working while the web client is unfinished.
 
 1. In the repository, open **Settings → Pages** and set the source to

@@ -100,8 +100,8 @@ class ErrorState extends StatelessWidget {
   }
 }
 
-class LoadingCatalog extends StatelessWidget {
-  const LoadingCatalog({super.key});
+class LoadingStore extends StatelessWidget {
+  const LoadingStore({super.key});
 
   @override
   Widget build(BuildContext context) {

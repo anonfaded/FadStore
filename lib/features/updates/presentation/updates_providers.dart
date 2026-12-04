@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/utils/version.dart';
-import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/catalog_providers.dart';
+import '../../store/domain/store_models.dart';
+import '../../store/presentation/store_providers.dart';
 import '../../install/presentation/installed_providers.dart';
 
-final updatesProvider = Provider<List<CatalogApp>>((ref) {
-  final catalog = ref.watch(catalogProvider).value;
+final updatesProvider = Provider<List<StoreApp>>((ref) {
+  final store = ref.watch(storeProvider).value;
   final installed = ref.watch(installedAppsProvider).value;
-  if (catalog == null || installed == null) return const [];
+  if (store == null || installed == null) return const [];
 
-  final updates = <CatalogApp>[];
-  for (final app in catalog.apps) {
+  final updates = <StoreApp>[];
+  for (final app in store.apps) {
     if (!app.isAndroid) continue;
     final local = installed[app.packageName];
     if (local == null) continue;

@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-class CachedCatalog {
-  const CachedCatalog({
+class CachedStore {
+  const CachedStore({
     required this.payload,
     required this.fetchedAt,
     this.etag,
@@ -13,19 +13,19 @@ class CachedCatalog {
   final DateTime fetchedAt;
   final String? etag;
 
-  CachedCatalog withFetchedAt(DateTime value) {
-    return CachedCatalog(payload: payload, fetchedAt: value, etag: etag);
+  CachedStore withFetchedAt(DateTime value) {
+    return CachedStore(payload: payload, fetchedAt: value, etag: etag);
   }
 }
 
-class CatalogCache {
-  CatalogCache(this._preferences);
+class StoreCache {
+  StoreCache(this._preferences);
 
   final SharedPreferences _preferences;
 
-  static const String _key = 'catalog.manifest.v1';
+  static const String _key = 'store.manifest.v1';
 
-  CachedCatalog? read() {
+  CachedStore? read() {
     final raw = _preferences.getString(_key);
     if (raw == null || raw.isEmpty) return null;
     try {
@@ -35,7 +35,7 @@ class CatalogCache {
       if (payload is! Map) return null;
       final fetchedAt = DateTime.tryParse('${decoded['fetchedAt']}');
       if (fetchedAt == null) return null;
-      return CachedCatalog(
+      return CachedStore(
         payload: Map<String, dynamic>.from(payload),
         fetchedAt: fetchedAt,
         etag: decoded['etag'] is String ? decoded['etag'] as String : null,
@@ -45,7 +45,7 @@ class CatalogCache {
     }
   }
 
-  Future<void> write(CachedCatalog value) async {
+  Future<void> write(CachedStore value) async {
     final payload = jsonEncode({
       'etag': value.etag,
       'fetchedAt': value.fetchedAt.toUtc().toIso8601String(),

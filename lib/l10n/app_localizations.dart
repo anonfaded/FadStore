@@ -190,17 +190,29 @@ abstract class AppLocalizations {
   /// **'Try another name or category.'**
   String get noAppsMatchBody;
 
-  /// No description provided for @refreshCatalog.
+  /// No description provided for @noAppsInCategory.
   ///
   /// In en, this message translates to:
-  /// **'Refresh catalog'**
-  String get refreshCatalog;
+  /// **'No apps in this category'**
+  String get noAppsInCategory;
 
-  /// No description provided for @offlineCatalog.
+  /// No description provided for @noAppsInCategoryBody.
   ///
   /// In en, this message translates to:
-  /// **'Couldn\'t refresh — showing the saved catalog'**
-  String get offlineCatalog;
+  /// **'Try another category or platform.'**
+  String get noAppsInCategoryBody;
+
+  /// No description provided for @refreshStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh store'**
+  String get refreshStore;
+
+  /// No description provided for @offlineStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t refresh — showing saved apps'**
+  String get offlineStore;
 
   /// No description provided for @featured.
   ///
@@ -271,7 +283,7 @@ abstract class AppLocalizations {
   /// No description provided for @appNotFoundBody.
   ///
   /// In en, this message translates to:
-  /// **'This app is no longer in the catalog.'**
+  /// **'This app is no longer available.'**
   String get appNotFoundBody;
 
   /// No description provided for @version.
@@ -511,13 +523,13 @@ abstract class AppLocalizations {
   /// No description provided for @installProblemPackageMismatch.
   ///
   /// In en, this message translates to:
-  /// **'The downloaded file does not match the catalog package.'**
+  /// **'The downloaded file does not match this app.'**
   String get installProblemPackageMismatch;
 
   /// No description provided for @installProblemOlderBuild.
   ///
   /// In en, this message translates to:
-  /// **'The downloaded build is older than the catalog version.'**
+  /// **'The downloaded build is older than the store version.'**
   String get installProblemOlderBuild;
 
   /// No description provided for @installProblemSignerMismatch.
@@ -661,7 +673,7 @@ abstract class AppLocalizations {
   /// No description provided for @librarySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Apps installed from the catalog.'**
+  /// **'Apps installed from the store.'**
   String get librarySubtitle;
 
   /// No description provided for @couldNotReadInstalledApps.
@@ -790,11 +802,11 @@ abstract class AppLocalizations {
   /// **'System'**
   String get system;
 
-  /// No description provided for @catalog.
+  /// No description provided for @store.
   ///
   /// In en, this message translates to:
-  /// **'Catalog'**
-  String get catalog;
+  /// **'Store'**
+  String get store;
 
   /// No description provided for @lastUpdated.
   ///
@@ -814,17 +826,17 @@ abstract class AppLocalizations {
   /// **'Fetch the latest manifest.'**
   String get fetchLatestManifest;
 
-  /// No description provided for @clearSavedCatalog.
+  /// No description provided for @clearSavedStore.
   ///
   /// In en, this message translates to:
-  /// **'Clear saved catalog'**
-  String get clearSavedCatalog;
+  /// **'Clear saved store'**
+  String get clearSavedStore;
 
-  /// No description provided for @clearSavedCatalogBody.
+  /// No description provided for @clearSavedStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'Removes the offline copy. The next load fetches the manifest again.'**
-  String get clearSavedCatalogBody;
+  /// **'Removes the saved copy. The next load downloads the store again.'**
+  String get clearSavedStoreBody;
 
   /// No description provided for @installation.
   ///
@@ -904,17 +916,17 @@ abstract class AppLocalizations {
   /// **'GNU General Public License v3.0'**
   String get gplLicense;
 
-  /// No description provided for @clearCatalogTitle.
+  /// No description provided for @clearStoreTitle.
   ///
   /// In en, this message translates to:
-  /// **'Clear saved catalog?'**
-  String get clearCatalogTitle;
+  /// **'Clear saved store?'**
+  String get clearStoreTitle;
 
-  /// No description provided for @clearCatalogBody.
+  /// No description provided for @clearStoreBody.
   ///
   /// In en, this message translates to:
-  /// **'The offline copy will be removed and fetched again.'**
-  String get clearCatalogBody;
+  /// **'The saved copy will be removed and downloaded again.'**
+  String get clearStoreBody;
 
   /// No description provided for @clear.
   ///
@@ -922,11 +934,11 @@ abstract class AppLocalizations {
   /// **'Clear'**
   String get clear;
 
-  /// No description provided for @catalogReloaded.
+  /// No description provided for @storeReloaded.
   ///
   /// In en, this message translates to:
-  /// **'Catalog reloaded.'**
-  String get catalogReloaded;
+  /// **'Store reloaded.'**
+  String get storeReloaded;
 
   /// No description provided for @platformAndroid.
   ///
@@ -1231,7 +1243,7 @@ abstract class AppLocalizations {
   /// No description provided for @teaserBody.
   ///
   /// In en, this message translates to:
-  /// **'The full catalog is almost ready. Browse every FadSec Lab app, install on Android, and download for your computer.'**
+  /// **'The full store is almost ready. Browse every FadSec Lab app, install on Android, and download for your computer.'**
   String get teaserBody;
 
   /// No description provided for @teaserComingSoon.
@@ -1243,7 +1255,7 @@ abstract class AppLocalizations {
   /// No description provided for @teaserNotice.
   ///
   /// In en, this message translates to:
-  /// **'Web preview. The full catalog is coming soon.'**
+  /// **'Web preview. The full store is coming soon.'**
   String get teaserNotice;
 
   /// No description provided for @teaserLabel.
@@ -1269,6 +1281,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got it'**
   String get webConsentGotIt;
+
+  /// No description provided for @footerExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get footerExplore;
+
+  /// No description provided for @footerProject.
+  ///
+  /// In en, this message translates to:
+  /// **'Project'**
+  String get footerProject;
+
+  /// No description provided for @footerLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'Legal'**
+  String get footerLegal;
+
+  /// No description provided for @footerContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact'**
+  String get footerContact;
+
+  /// No description provided for @footerBlurb.
+  ///
+  /// In en, this message translates to:
+  /// **'FadSec Lab apps, in one place.'**
+  String get footerBlurb;
+
+  /// No description provided for @footerCopyright.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2024–2026 FadSec Lab.'**
+  String get footerCopyright;
+
+  /// No description provided for @footerLicenseNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'FadStore is free software under'**
+  String get footerLicenseNotice;
+
+  /// No description provided for @gplShort.
+  ///
+  /// In en, this message translates to:
+  /// **'GPL-3.0'**
+  String get gplShort;
+
+  /// No description provided for @getAppTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get FadStore on Android'**
+  String get getAppTitle;
+
+  /// No description provided for @getAppBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Install the FadStore app for one-tap installs and update checks.'**
+  String get getAppBody;
+
+  /// No description provided for @getAppShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Get app'**
+  String get getAppShort;
+
+  /// No description provided for @getAppCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'FadStore for Android'**
+  String get getAppCardTitle;
+
+  /// No description provided for @downloadApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Download app'**
+  String get downloadApp;
+
+  /// No description provided for @copyDownloadLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy download link'**
+  String get copyDownloadLink;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your phone camera'**
+  String get scanQr;
+
+  /// No description provided for @androidApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Android app'**
+  String get androidApp;
+
+  /// No description provided for @storeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps from FadSec Lab, built for privacy.'**
+  String get storeIntro;
+
+  /// No description provided for @forPlatform.
+  ///
+  /// In en, this message translates to:
+  /// **'for {platform}'**
+  String forPlatform(String platform);
+
+  /// No description provided for @browse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse'**
+  String get browse;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @openMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Open menu'**
+  String get openMenu;
 
   /// No description provided for @onboardingNext.
   ///

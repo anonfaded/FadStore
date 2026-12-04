@@ -1,21 +1,21 @@
-import '../domain/catalog_models.dart';
-import '../domain/catalog_repository.dart';
-import 'catalog_cache.dart';
-import 'manifest_catalog_source.dart';
+import '../domain/store_models.dart';
+import '../domain/store_repository.dart';
+import 'store_cache.dart';
+import 'manifest_store_source.dart';
 
-class CatalogRepositoryImpl implements CatalogRepository {
-  CatalogRepositoryImpl({
+class StoreRepositoryImpl implements StoreRepository {
+  StoreRepositoryImpl({
     required this.source,
     required this.cache,
     this.cacheTtl = const Duration(minutes: 15),
   });
 
-  final ManifestCatalogSource source;
-  final CatalogCache cache;
+  final ManifestStoreSource source;
+  final StoreCache cache;
   final Duration cacheTtl;
 
   @override
-  Future<CatalogSnapshot> load({bool forceRefresh = false}) async {
+  Future<StoreSnapshot> load({bool forceRefresh = false}) async {
     final cached = cache.read();
     final now = DateTime.now();
 
@@ -35,16 +35,13 @@ class CatalogRepositoryImpl implements CatalogRepository {
 
       final payload = result.payload;
       if (payload == null) {
-        throw CatalogException('The catalog response was empty.');
+        throw StoreException('The store response was empty.');
       }
 
-      final snapshot = CatalogSnapshot.fromManifestJson(
-        payload,
-        fetchedAt: now,
-      );
+      final snapshot = StoreSnapshot.fromManifestJson(payload, fetchedAt: now);
 
       await cache.write(
-        CachedCatalog(payload: payload, fetchedAt: now, etag: result.etag),
+        CachedStore(payload: payload, fetchedAt: now, etag: result.etag),
       );
 
       return snapshot;
@@ -52,17 +49,17 @@ class CatalogRepositoryImpl implements CatalogRepository {
       if (cached != null) {
         return _parse(cached, fetchedAt: cached.fetchedAt, isOffline: true);
       }
-      if (error is CatalogException) rethrow;
-      throw CatalogException('Could not load the store catalog.', cause: error);
+      if (error is StoreException) rethrow;
+      throw StoreException('Could not load the store.', cause: error);
     }
   }
 
-  CatalogSnapshot _parse(
-    CachedCatalog cached, {
+  StoreSnapshot _parse(
+    CachedStore cached, {
     required DateTime fetchedAt,
     required bool isOffline,
   }) {
-    return CatalogSnapshot.fromManifestJson(
+    return StoreSnapshot.fromManifestJson(
       cached.payload,
       fetchedAt: fetchedAt,
       isOffline: isOffline,

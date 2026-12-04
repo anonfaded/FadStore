@@ -9,8 +9,8 @@ import '../../../core/platform/platform_providers.dart';
 import '../../../core/utils/version.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/states.dart';
-import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/catalog_providers.dart';
+import '../../store/domain/store_models.dart';
+import '../../store/presentation/store_providers.dart';
 import '../../install/presentation/app_action_button.dart';
 import '../../install/presentation/install_controller.dart';
 import '../../install/presentation/installed_providers.dart';
@@ -29,23 +29,20 @@ class LibraryScreen extends ConsumerWidget {
       );
     }
 
-    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
     final installed = ref.watch(installedAppsProvider);
 
-    if (catalog.isLoading &&
-        !catalog.hasValue &&
+    if (store.isLoading &&
+        !store.hasValue &&
         installed.isLoading &&
         !installed.hasValue) {
-      return const LoadingCatalog();
+      return const LoadingStore();
     }
 
-    if (catalog.hasError && !catalog.hasValue) {
+    if (store.hasError && !store.hasValue) {
       return ErrorState(
-        message: catalog.error.toString().replaceFirst(
-          'CatalogException: ',
-          '',
-        ),
-        onRetry: () => ref.read(catalogProvider.notifier).refresh(),
+        message: store.error.toString().replaceFirst('StoreException: ', ''),
+        onRetry: () => ref.read(storeProvider.notifier).refresh(),
       );
     }
 
@@ -56,9 +53,9 @@ class LibraryScreen extends ConsumerWidget {
       );
     }
 
-    final snapshot = catalog.value;
+    final snapshot = store.value;
     final installedMap = installed.value ?? const {};
-    final apps = <CatalogApp>[];
+    final apps = <StoreApp>[];
     if (snapshot != null) {
       for (final app in snapshot.apps) {
         if (!app.isAndroid) continue;
@@ -69,7 +66,7 @@ class LibraryScreen extends ConsumerWidget {
 
     return RefreshIndicator(
       onRefresh: () async {
-        await ref.read(catalogProvider.notifier).refresh();
+        await ref.read(storeProvider.notifier).refresh();
         await ref.read(installedAppsProvider.notifier).refresh();
       },
       child: ListView(
@@ -144,7 +141,7 @@ class LibraryScreen extends ConsumerWidget {
 class _LibraryRow extends ConsumerWidget {
   const _LibraryRow({required this.app, required this.installed});
 
-  final CatalogApp app;
+  final StoreApp app;
   final InstalledPackage? installed;
 
   @override

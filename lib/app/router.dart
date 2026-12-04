@@ -4,18 +4,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/extensions/l10n.dart';
-import '../features/account/presentation/account_screen.dart';
 import '../features/app_detail/presentation/app_detail_screen.dart';
 import '../features/onboarding/presentation/onboarding_providers.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import 'page_transitions.dart';
-import '../features/catalog/presentation/home_screen.dart';
+import '../features/store/presentation/home_screen.dart';
 import '../features/library/presentation/library_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
 import '../features/updates/presentation/updates_screen.dart';
 import '../shared/widgets/back_to_home.dart';
-import '../shared/widgets/swipe_back.dart';
 import '../shared/widgets/states.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -30,6 +28,12 @@ GoRouter _buildRouter({required bool onboardingDone}) {
       final atOnboarding = state.matchedLocation == '/onboarding';
       final replay = state.uri.queryParameters['replay'] == '1';
       if (kIsWeb && atOnboarding) return '/';
+      if (kIsWeb) {
+        final path = state.matchedLocation;
+        if (path == '/updates' || path == '/library') {
+          return '/';
+        }
+      }
       if (!kIsWeb && !onboardingDone && !atOnboarding) return '/onboarding';
       if (!kIsWeb && onboardingDone && atOnboarding && !replay) return '/';
       return null;
@@ -75,13 +79,11 @@ GoRouter _buildRouter({required bool onboardingDone}) {
                 path: '/account',
                 name: 'account',
                 builder: (context, state) =>
-                    const BackToHome(child: AccountScreen()),
+                    const BackToHome(child: SettingsScreen()),
                 routes: [
                   GoRoute(
                     path: 'settings',
-                    name: 'settings',
-                    builder: (context, state) =>
-                        const SwipeBack(child: SettingsScreen()),
+                    redirect: (context, state) => '/account',
                   ),
                 ],
               ),
@@ -89,10 +91,7 @@ GoRouter _buildRouter({required bool onboardingDone}) {
           ),
         ],
       ),
-      GoRoute(
-        path: '/settings',
-        redirect: (context, state) => '/account/settings',
-      ),
+      GoRoute(path: '/settings', redirect: (context, state) => '/account'),
       GoRoute(
         path: '/onboarding',
         name: 'onboarding',

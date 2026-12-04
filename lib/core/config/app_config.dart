@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 
 /// Central, compile-time-overridable configuration for FadStore.
 ///
-/// There is one catalog source: the manifest at
+/// There is one store source: the manifest at
 /// https://apps.fadseclab.com/v1/index.json. No legacy config is read.
 ///
 /// Local / staging override:
@@ -41,6 +41,10 @@ class AppConfig {
   static const String githubUrl = 'https://github.com/anonfaded/FadStore';
   static const String issuesUrl =
       'https://github.com/anonfaded/FadStore/issues';
+  static const String licenseUrl =
+      'https://github.com/anonfaded/FadStore/blob/main/LICENSE';
+  static const String androidDownloadUrl =
+      'https://github.com/anonfaded/FadStore/releases/latest';
   static const String developerUrl = 'https://github.com/anonfaded';
   static const String supportEmail = 'contact@fadseclab.com';
   static const String privacyUrl = 'https://fadseclab.com/privacy';

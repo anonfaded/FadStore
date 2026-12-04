@@ -27,14 +27,40 @@
 
 ## Navigation
 
-- `go_router` with `StatefulShellRoute.indexedStack` for the four tabs.
-- App details are a top-level route (`/app/:id`), outside the shell, so deep
-  links and the back stack work on web.
+- `go_router` with `StatefulShellRoute.indexedStack` for the four Android tabs.
+- Android switches between `NavigationBar` (narrow screens or windows shorter
+  than 480 logical pixels) and `NavigationRail` (wide, taller windows). Web
+  never uses these.
+- Web is store-only. Updates, Library, Account and Settings are Android-only;
+  their web routes redirect to `/`.
+- Web always uses `WebSidebar` on the home, at every width. The sidebar header
+  carries the brand and the platform dropdown ("FadStore for Android"), then
+  search, the category chips and the Android QR card pinned at the bottom. The
+  body has no platform or category filter row.
+- Category chips are dynamic: they list only categories available for the
+  selected platform. Changing platform clears a category that no longer exists.
+  The body shows "No apps in this category" when the combination is empty.
+  Android keeps its own platform/category filter row; web moves both to the
+  sidebar.
+- Web pages end with a full-width `SiteFooter` that carries project and legal
+  links, the copyright and an inline GPL link. It has a stable minimum height
+  and sits at the bottom of the viewport when the content is short. Its Store
+  link clears filters and returns to the top of the store.
+- Web text is selectable (`SelectionArea`). Mouse drag-scrolling is disabled on
+  web so a drag selects text; the wheel still scrolls. The selection highlight
+  uses the theme primary colour. Selectable content text stays on `onSurface`
+  (white in dark mode) so it reads white over the red highlight; Flutter does
+  not recolour glyphs on selection. Interactive chrome (sidebar, app cards,
+  footer) is excluded from selection so its taps and links always win.
+- Pinch zoom is allowed: the viewport is user-scalable and the engine surfaces
+  use `touch-action: pinch-zoom`.
+- Hover uses the neutral `surfaceContainerHigh`; primary/red hover overlays are
+  reserved for selected state only.
+- App cards are one tap target. Do not add nested action buttons inside a card.
+- App details are a top-level route (`/app/:id`) with the web header and footer,
+  outside the shell, so deep links and the back stack work on web.
 - Web uses `usePathUrlStrategy()`. Keep `web/_redirects` in sync for SPA
-  fallback.
-- The shell switches between `NavigationBar` (narrow screens or windows shorter
-  than 480 logical pixels) and `NavigationRail` (wide, taller windows). Do not
-  duplicate navigation state in screens.
+  fallback. Do not duplicate navigation state in screens.
 
 ## Platform actions
 
