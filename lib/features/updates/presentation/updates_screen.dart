@@ -8,8 +8,8 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/utils/version.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/states.dart';
-import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/catalog_providers.dart';
+import '../../store/domain/store_models.dart';
+import '../../store/presentation/store_providers.dart';
 import '../../install/presentation/app_action_button.dart';
 import '../../install/presentation/installed_providers.dart';
 import 'updates_providers.dart';
@@ -20,7 +20,7 @@ class UpdatesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bridge = ref.watch(packageBridgeProvider);
-    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
     final installed = ref.watch(installedAppsProvider);
     final updates = ref.watch(updatesProvider);
 
@@ -32,20 +32,17 @@ class UpdatesScreen extends ConsumerWidget {
       );
     }
 
-    if (catalog.isLoading &&
-        !catalog.hasValue &&
+    if (store.isLoading &&
+        !store.hasValue &&
         installed.isLoading &&
         !installed.hasValue) {
-      return const LoadingCatalog();
+      return const LoadingStore();
     }
 
-    if (catalog.hasError && !catalog.hasValue) {
+    if (store.hasError && !store.hasValue) {
       return ErrorState(
-        message: catalog.error.toString().replaceFirst(
-          'CatalogException: ',
-          '',
-        ),
-        onRetry: () => ref.read(catalogProvider.notifier).refresh(),
+        message: store.error.toString().replaceFirst('StoreException: ', ''),
+        onRetry: () => ref.read(storeProvider.notifier).refresh(),
       );
     }
 
@@ -125,7 +122,7 @@ class UpdatesScreen extends ConsumerWidget {
   }
 
   Future<void> _refresh(WidgetRef ref) async {
-    await ref.read(catalogProvider.notifier).refresh();
+    await ref.read(storeProvider.notifier).refresh();
     await ref.read(installedAppsProvider.notifier).refresh();
   }
 }
@@ -133,7 +130,7 @@ class UpdatesScreen extends ConsumerWidget {
 class _UpdateRow extends ConsumerWidget {
   const _UpdateRow({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

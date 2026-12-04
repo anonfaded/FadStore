@@ -14,7 +14,7 @@ import '../../../core/platform/platform_providers.dart';
 import '../../../shared/links/external_link_dialog.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/motion.dart';
-import '../../catalog/presentation/platform_labels.dart';
+import '../../store/presentation/platform_labels.dart';
 import 'onboarding_providers.dart';
 import 'onboarding_visuals.dart';
 
@@ -149,7 +149,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen>
   Widget build(BuildContext context) {
     final isLast = _page == _pageCount - 1;
     final page = switch (_page) {
-      0 => const _CatalogPage(),
+      0 => const _StorePage(),
       1 => const _PrivacyPage(),
       _ => _ReadyPage(
         isAndroid: _isAndroid,
@@ -306,8 +306,8 @@ class _StepProgress extends StatelessWidget {
   }
 }
 
-class _CatalogPage extends StatelessWidget {
-  const _CatalogPage();
+class _StorePage extends StatelessWidget {
+  const _StorePage();
 
   @override
   Widget build(BuildContext context) {

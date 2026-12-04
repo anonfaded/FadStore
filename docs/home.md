@@ -1,6 +1,6 @@
 # FadStore documentation
 
-FadStore is the app catalog for FadSec Lab apps. The Android client installs
+FadStore is the app store for FadSec Lab apps. The Android client installs
 and updates Android builds; the web client covers every platform, including
 desktop downloads and iOS listing links.
 
@@ -10,7 +10,7 @@ desktop downloads and iOS listing links.
   research, dependency decisions, scalability.
 - [Store manifest](architecture/store-manifest.md) — the single JSON manifest,
   source files, generator and release resolution.
-- [Catalog, updates and installs](features/catalog.md) — client layers, refresh
+- [Store, updates and installs](features/store.md) — client layers, refresh
   policy, update checks and the Android install flow.
 - [Interface rules](features/interface.md) — localization, theme tokens,
   navigation and responsive layout.

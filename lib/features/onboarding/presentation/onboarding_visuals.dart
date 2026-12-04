@@ -5,7 +5,7 @@ import '../../../shared/widgets/brand_mark.dart';
 
 typedef PlatformSpec = ({IconData icon, String label});
 
-/// The catalog in one picture: the FadStore icon with its platforms around it.
+/// The store in one picture: the FadStore icon with its platforms around it.
 class PlatformOrbit extends StatelessWidget {
   const PlatformOrbit({super.key, required this.platforms});
 

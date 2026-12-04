@@ -2,10 +2,10 @@ import 'package:fadstore/app/theme.dart';
 import 'package:fadstore/core/platform/package_bridge.dart';
 import 'package:fadstore/core/platform/package_models.dart';
 import 'package:fadstore/core/platform/platform_providers.dart';
-import 'package:fadstore/features/catalog/domain/catalog_models.dart';
-import 'package:fadstore/features/catalog/presentation/catalog_providers.dart';
-import 'package:fadstore/features/catalog/presentation/home_screen.dart';
-import 'package:fadstore/features/catalog/presentation/widgets/app_card.dart';
+import 'package:fadstore/features/store/domain/store_models.dart';
+import 'package:fadstore/features/store/presentation/store_providers.dart';
+import 'package:fadstore/features/store/presentation/home_screen.dart';
+import 'package:fadstore/features/store/presentation/widgets/app_card.dart';
 import 'package:fadstore/features/install/presentation/installed_providers.dart';
 import 'package:fadstore/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,17 +36,17 @@ class _EmptyInstalled extends InstalledAppsController {
   Future<Map<String, InstalledPackage>> build() async => const {};
 }
 
-class _FakeCatalog extends CatalogController {
-  _FakeCatalog(this.snapshot);
+class _FakeStore extends StoreController {
+  _FakeStore(this.snapshot);
 
-  final CatalogSnapshot snapshot;
+  final StoreSnapshot snapshot;
 
   @override
-  Future<CatalogSnapshot> build() async => snapshot;
+  Future<StoreSnapshot> build() async => snapshot;
 }
 
-CatalogApp _sampleApp() {
-  return const CatalogApp(
+StoreApp _sampleApp() {
+  return const StoreApp(
     id: 'sample',
     packageName: 'com.fadseclab.sample',
     name: 'Sample App',
@@ -68,8 +68,8 @@ CatalogApp _sampleApp() {
   );
 }
 
-CatalogSnapshot _snapshot() {
-  return CatalogSnapshot(
+StoreSnapshot _snapshot() {
+  return StoreSnapshot(
     store: const StoreInfo(name: 'FadStore', maintenance: false, message: ''),
     apps: [_sampleApp()],
     fetchedAt: DateTime.utc(2026, 12, 3),
@@ -114,18 +114,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Sample App'), findsOneWidget);
-    expect(find.text('View'), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right_rounded), findsOneWidget);
 
     await tester.tap(find.text('Sample App'));
     await tester.pump();
     expect(tapped, isTrue);
-
-    await tester.tap(find.text('View'));
-    await tester.pump();
-    expect(tapped, isTrue);
   });
 
-  testWidgets('home renders the catalog and platform filters', (tester) async {
+  testWidgets('home renders the store and platform filters', (tester) async {
     tester.view.physicalSize = const Size(1100, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -135,7 +131,7 @@ void main() {
         overrides: [
           packageBridgeProvider.overrideWithValue(_FakeBridge(android: true)),
           installedAppsProvider.overrideWith(_EmptyInstalled.new),
-          catalogProvider.overrideWith(() => _FakeCatalog(_snapshot())),
+          storeProvider.overrideWith(() => _FakeStore(_snapshot())),
         ],
         child: MaterialApp(
           theme: AppTheme.dark,

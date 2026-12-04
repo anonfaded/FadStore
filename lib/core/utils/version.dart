@@ -1,4 +1,4 @@
-import '../../features/catalog/domain/catalog_models.dart';
+import '../../features/store/domain/store_models.dart';
 import '../platform/package_models.dart';
 
 class AppVersion implements Comparable<AppVersion> {
@@ -70,7 +70,7 @@ class AppVersion implements Comparable<AppVersion> {
 }
 
 bool isUpdateAvailable({
-  required CatalogApp app,
+  required StoreApp app,
   required InstalledPackage installed,
 }) {
   if (app.versionCode > 0 && installed.versionCode > 0) {

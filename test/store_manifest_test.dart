@@ -1,9 +1,9 @@
-import 'package:fadstore/features/catalog/domain/catalog_models.dart';
+import 'package:fadstore/features/store/domain/store_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('parses platforms, variants and iOS listing links', () {
-    final snapshot = CatalogSnapshot.fromManifestJson({
+    final snapshot = StoreSnapshot.fromManifestJson({
       'schema': 1,
       'generated_at': '2026-12-03T12:00:00Z',
       'store': {
@@ -80,7 +80,7 @@ void main() {
   });
 
   test('skips entries without an id, package or name', () {
-    final snapshot = CatalogSnapshot.fromManifestJson({
+    final snapshot = StoreSnapshot.fromManifestJson({
       'apps': [
         {'id': 'empty'},
         {'package': 'com.example', 'name': 'No id'},

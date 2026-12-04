@@ -11,7 +11,7 @@ import '../../../core/providers/app_info_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/links/external_link_dialog.dart';
 import '../../../shared/sheets/app_sheet.dart';
-import '../../catalog/presentation/catalog_providers.dart';
+import '../../store/presentation/store_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,12 +19,12 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
-    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
     final packageInfo = ref.watch(packageInfoProvider).value;
     final bridge = ref.watch(packageBridgeProvider);
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
-    final lastUpdated = catalog.value?.fetchedAt;
+    final lastUpdated = store.value?.fetchedAt;
     final version = packageInfo == null
         ? AppConfig.version
         : '${packageInfo.version}+${packageInfo.buildNumber}';
@@ -50,18 +50,25 @@ class SettingsScreen extends ConsumerWidget {
                       const SizedBox(width: 2),
                     ],
                     Text(
-                      l10n.settingsTitle,
+                      l10n.accountTitle,
                       style: Theme.of(context).textTheme.headlineSmall,
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  l10n.settingsSubtitle,
+                  l10n.accountSubtitle,
                   style: Theme.of(context).textTheme.bodySmall
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 22),
+                _AccountCard(),
+                const SizedBox(height: 26),
+                Text(
+                  l10n.settingsTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 12),
                 _SectionLabel(l10n.appearance),
                 _Panel(
                   child: Padding(
@@ -100,7 +107,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                _SectionLabel(l10n.catalog),
+                _SectionLabel(l10n.store),
                 _Panel(
                   child: Column(
                     children: [
@@ -113,25 +120,24 @@ class SettingsScreen extends ConsumerWidget {
                               : formatDateTime(lastUpdated),
                         ),
                         trailing: IconButton(
-                          tooltip: l10n.refreshCatalog,
+                          tooltip: l10n.refreshStore,
                           onPressed: () =>
-                              ref.read(catalogProvider.notifier).refresh(),
+                              ref.read(storeProvider.notifier).refresh(),
                           icon: const Icon(Icons.refresh_rounded),
                         ),
                       ),
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.cloud_download_outlined),
-                        title: Text(l10n.refreshCatalog),
+                        title: Text(l10n.refreshStore),
                         subtitle: Text(l10n.fetchLatestManifest),
-                        onTap: () =>
-                            ref.read(catalogProvider.notifier).refresh(),
+                        onTap: () => ref.read(storeProvider.notifier).refresh(),
                       ),
                       const Divider(height: 1),
                       ListTile(
                         leading: const Icon(Icons.delete_outline_rounded),
-                        title: Text(l10n.clearSavedCatalog),
-                        subtitle: Text(l10n.clearSavedCatalogBody),
+                        title: Text(l10n.clearSavedStore),
+                        subtitle: Text(l10n.clearSavedStoreBody),
                         onTap: () => _clearCache(context, ref),
                       ),
                     ],
@@ -253,16 +259,104 @@ class SettingsScreen extends ConsumerWidget {
     final confirmed = await showAppConfirmSheet(
       context,
       icon: Icons.delete_outline_rounded,
-      title: context.l10n.clearCatalogTitle,
-      body: context.l10n.clearCatalogBody,
+      title: context.l10n.clearStoreTitle,
+      body: context.l10n.clearStoreBody,
       confirmLabel: context.l10n.clear,
       destructive: true,
     );
     if (!confirmed) return;
-    await ref.read(catalogProvider.notifier).clearCacheAndRefresh();
+    await ref.read(storeProvider.notifier).clearCacheAndRefresh();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.l10n.catalogReloaded)));
+        .showSnackBar(SnackBar(content: Text(context.l10n.storeReloaded)));
+  }
+}
+
+class _AccountCard extends StatelessWidget {
+  const _AccountCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: scheme.outlineVariant),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            scheme.primary.withValues(alpha: 0.16),
+            scheme.surfaceContainerLow,
+          ],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: scheme.surface.withValues(alpha: 0.55),
+                  border: Border.all(
+                    color: scheme.primary.withValues(alpha: 0.35),
+                  ),
+                ),
+                child: Icon(
+                  Icons.person_rounded,
+                  size: 30,
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.accountCardTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      l10n.accountCardBody,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: scheme.primary.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(99),
+            ),
+            child: Text(
+              l10n.comingSoon,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: scheme.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

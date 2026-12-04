@@ -6,10 +6,10 @@ Project guide for coding agents. Read this before editing. The closest
 
 ## Project
 
-FadStore is the FadSec Lab app catalog.
+FadStore is the FadSec Lab app store.
 
 - Android client: browse, install, update and remove Android builds.
-- Web client: the full catalog. Android APKs, iOS listing links, and
+- Web client: the full store. Android APKs, iOS listing links, and
   Windows/macOS/Linux installers.
 - Flutter 3.50 / Dart 3.14. Material 3 via `material_ui`.
 - Riverpod 3, go_router 18, Dio, SharedPreferences.
@@ -22,7 +22,7 @@ FadStore is the FadSec Lab app catalog.
 1. [`docs/home.md`](docs/home.md)
 2. [`docs/architecture/overview.md`](docs/architecture/overview.md)
 3. [`docs/architecture/store-manifest.md`](docs/architecture/store-manifest.md)
-4. [`docs/features/catalog.md`](docs/features/catalog.md)
+4. [`docs/features/store.md`](docs/features/store.md)
 5. [`docs/features/interface.md`](docs/features/interface.md)
 
 ## Commands
@@ -37,7 +37,7 @@ flutter test
 dart format lib tool
 ```
 
-Local catalog + web (one dev-server port):
+Local store + web (one dev-server port):
 
 ```sh
 dart run tool/build_store.dart --base-url ""
@@ -56,13 +56,13 @@ Device testing and release steps:
   `presentation/` controllers and widgets.
 - UI → controller → repository → source/platform. Screens never parse JSON or
   call Dio directly.
-- Riverpod owns async state. Keep catalog, installed apps and install jobs in
+- Riverpod owns async state. Keep store, installed apps and install jobs in
   `AsyncNotifier`/`Notifier` providers.
 - `go_router` owns navigation. Tabs use `StatefulShellRoute`; app details are
   `/app/:id`.
 - The Kotlin bridge in `android/app/src/main/kotlin/com/fadseclab/apps/` is the
   only place that touches `PackageManager` or `PackageInstaller`.
-- One catalog source. Do not add a legacy config path.
+- One store source. Do not add a legacy config path.
 
 ## UI rules
 
@@ -73,6 +73,19 @@ Device testing and release steps:
 - Use `AppSpacing` and `AppRadius` for shared spacing and corners.
 - Platform UI is concrete: Android, iOS, Windows, macOS, Linux. Never collapse
   them into one "desktop" action.
+- Web is store-only: no Updates, Library, Account or Settings. Those routes
+  redirect to `/`. Web always uses `WebSidebar`; the top header is only for app
+  details.
+- Web sidebar: brand + platform dropdown, search, dynamic category chips and a
+  QR card pinned at the bottom. Filters do not live in the body. Footer links
+  and copyright live in the full-width page footer, not the sidebar.
+- Web text must stay selectable. Do not add mouse to `dragDevices` on web, and
+  keep the content inside `SelectionArea`. Exclude interactive chrome (sidebar,
+  cards, footer) from selection.
+- Pinch zoom is a requirement: keep the viewport user-scalable and
+  `touch-action: pinch-zoom` on the engine surface.
+- Hover uses neutral surface colours, never primary/red.
+- App cards are a single tap target. Do not add nested action buttons.
 - English is the only shipping locale. Keep the ARB structure ready for more.
 
 ## Store data rules

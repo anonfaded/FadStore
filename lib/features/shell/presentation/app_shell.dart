@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/config/app_config.dart';
 import '../../../core/extensions/l10n.dart';
 import '../../legal/presentation/web_consent.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../install/presentation/installed_providers.dart';
 import '../../updates/presentation/updates_providers.dart';
+import 'web_sidebar.dart';
 
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
@@ -21,6 +21,8 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell>
     with WidgetsBindingObserver {
+  final GlobalKey<ScaffoldState> _webScaffoldKey = GlobalKey<ScaffoldState>();
+
   @override
   void initState() {
     super.initState();
@@ -42,11 +44,62 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    if (kIsWeb) {
+      final web = LayoutBuilder(
+        builder: (context, constraints) {
+          final wide = constraints.maxWidth >= 1000;
+          return Scaffold(
+            key: _webScaffoldKey,
+            backgroundColor: scheme.surface,
+            drawer: wide
+                ? null
+                : Drawer(
+                    width: 252,
+                    child: SelectionArea(child: const WebSidebar()),
+                  ),
+            body: SafeArea(
+              bottom: false,
+              child: SelectionArea(
+                child: wide
+                    ? Row(
+                        children: [
+                          const WebSidebar(),
+                          Expanded(child: widget.navigationShell),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          _WebMobileBar(
+                            onMenu: () =>
+                                _webScaffoldKey.currentState?.openDrawer(),
+                          ),
+                          Expanded(child: widget.navigationShell),
+                        ],
+                      ),
+              ),
+            ),
+          );
+        },
+      );
+      return Stack(
+        children: [
+          web,
+          const Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: WebConsentBanner(),
+          ),
+        ],
+      );
+    }
+
     final size = MediaQuery.sizeOf(context);
     final wide = size.width >= 900 && size.height >= 480;
     final extended = size.width >= 1200;
     final updatesCount = ref.watch(updatesCountProvider);
-    final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
 
     final railDestinations = [
@@ -143,26 +196,10 @@ class _AppShellState extends ConsumerState<AppShell>
             ),
     );
 
-    if (!kIsWeb) return scaffold;
-    return Stack(
-      children: [
-        scaffold,
-        const Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          child: WebConsentBanner(),
-        ),
-      ],
-    );
+    return scaffold;
   }
 
   void _goBranch(int index) {
-    if (kIsWeb && AppConfig.isTeaser && index != 0) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.l10n.teaserComingSoon)));
-      return;
-    }
     widget.navigationShell.goBranch(
       index,
       initialLocation: index == widget.navigationShell.currentIndex,
@@ -206,6 +243,64 @@ class _Brand extends StatelessWidget {
           context.l10n.appTitle,
           style: Theme.of(context).textTheme.titleMedium,
         ),
+      ],
+    );
+  }
+}
+
+class _WebMobileBar extends StatelessWidget {
+  const _WebMobileBar({required this.onMenu});
+
+  final VoidCallback onMenu;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 56,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: context.l10n.openMenu,
+            onPressed: onMenu,
+            visualDensity: VisualDensity.compact,
+            icon: const _SidebarMenuIcon(),
+          ),
+          const SizedBox(width: 2),
+          const BrandMark(size: 28),
+          const SizedBox(width: 8),
+          Text(
+            context.l10n.appTitle,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SidebarMenuIcon extends StatelessWidget {
+  const _SidebarMenuIcon();
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final line = BoxDecoration(
+      color: scheme.onSurface,
+      borderRadius: BorderRadius.circular(2),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Container(width: 22, height: 2, decoration: line),
+        const SizedBox(height: 5),
+        Container(width: 14, height: 2, decoration: line),
       ],
     );
   }

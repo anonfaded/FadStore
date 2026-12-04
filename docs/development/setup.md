@@ -18,7 +18,7 @@ flutter gen-l10n
 ## Run the web client
 
 The web client reads `/v1/index.json` from its own origin. The Flutter dev
-server serves both the app and the generated catalog, so local development
+server serves both the app and the generated store, so local development
 needs one port and no separate static server.
 
 ```sh

@@ -66,10 +66,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noAppsMatchBody => 'Try another name or category.';
 
   @override
-  String get refreshCatalog => 'Refresh catalog';
+  String get noAppsInCategory => 'No apps in this category';
 
   @override
-  String get offlineCatalog => 'Couldn\'t refresh — showing the saved catalog';
+  String get noAppsInCategoryBody => 'Try another category or platform.';
+
+  @override
+  String get refreshStore => 'Refresh store';
+
+  @override
+  String get offlineStore => 'Couldn\'t refresh — showing saved apps';
 
   @override
   String get featured => 'Featured';
@@ -105,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appNotFound => 'App not found';
 
   @override
-  String get appNotFoundBody => 'This app is no longer in the catalog.';
+  String get appNotFoundBody => 'This app is no longer available.';
 
   @override
   String get version => 'Version';
@@ -244,11 +250,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get installProblemPackageMismatch =>
-      'The downloaded file does not match the catalog package.';
+      'The downloaded file does not match this app.';
 
   @override
   String get installProblemOlderBuild =>
-      'The downloaded build is older than the catalog version.';
+      'The downloaded build is older than the store version.';
 
   @override
   String get installProblemSignerMismatch =>
@@ -339,7 +345,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get libraryTitle => 'Library';
 
   @override
-  String get librarySubtitle => 'Apps installed from the catalog.';
+  String get librarySubtitle => 'Apps installed from the store.';
 
   @override
   String get couldNotReadInstalledApps => 'Could not read installed apps.';
@@ -410,7 +416,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get system => 'System';
 
   @override
-  String get catalog => 'Catalog';
+  String get store => 'Store';
 
   @override
   String get lastUpdated => 'Last updated';
@@ -422,11 +428,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fetchLatestManifest => 'Fetch the latest manifest.';
 
   @override
-  String get clearSavedCatalog => 'Clear saved catalog';
+  String get clearSavedStore => 'Clear saved store';
 
   @override
-  String get clearSavedCatalogBody =>
-      'Removes the offline copy. The next load fetches the manifest again.';
+  String get clearSavedStoreBody =>
+      'Removes the saved copy. The next load downloads the store again.';
 
   @override
   String get installation => 'Installation';
@@ -471,17 +477,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gplLicense => 'GNU General Public License v3.0';
 
   @override
-  String get clearCatalogTitle => 'Clear saved catalog?';
+  String get clearStoreTitle => 'Clear saved store?';
 
   @override
-  String get clearCatalogBody =>
-      'The offline copy will be removed and fetched again.';
+  String get clearStoreBody =>
+      'The saved copy will be removed and downloaded again.';
 
   @override
   String get clear => 'Clear';
 
   @override
-  String get catalogReloaded => 'Catalog reloaded.';
+  String get storeReloaded => 'Store reloaded.';
 
   @override
   String get platformAndroid => 'Android';
@@ -639,13 +645,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get teaserBody =>
-      'The full catalog is almost ready. Browse every FadSec Lab app, install on Android, and download for your computer.';
+      'The full store is almost ready. Browse every FadSec Lab app, install on Android, and download for your computer.';
 
   @override
   String get teaserComingSoon => 'Coming soon.';
 
   @override
-  String get teaserNotice => 'Web preview. The full catalog is coming soon.';
+  String get teaserNotice => 'Web preview. The full store is coming soon.';
 
   @override
   String get teaserLabel => 'PREVIEW';
@@ -658,6 +664,72 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get webConsentGotIt => 'Got it';
+
+  @override
+  String get footerExplore => 'Explore';
+
+  @override
+  String get footerProject => 'Project';
+
+  @override
+  String get footerLegal => 'Legal';
+
+  @override
+  String get footerContact => 'Contact';
+
+  @override
+  String get footerBlurb => 'FadSec Lab apps, in one place.';
+
+  @override
+  String get footerCopyright => '© 2024–2026 FadSec Lab.';
+
+  @override
+  String get footerLicenseNotice => 'FadStore is free software under';
+
+  @override
+  String get gplShort => 'GPL-3.0';
+
+  @override
+  String get getAppTitle => 'Get FadStore on Android';
+
+  @override
+  String get getAppBody =>
+      'Install the FadStore app for one-tap installs and update checks.';
+
+  @override
+  String get getAppShort => 'Get app';
+
+  @override
+  String get getAppCardTitle => 'FadStore for Android';
+
+  @override
+  String get downloadApp => 'Download app';
+
+  @override
+  String get copyDownloadLink => 'Copy download link';
+
+  @override
+  String get scanQr => 'Scan with your phone camera';
+
+  @override
+  String get androidApp => 'Android app';
+
+  @override
+  String get storeIntro => 'Apps from FadSec Lab, built for privacy.';
+
+  @override
+  String forPlatform(String platform) {
+    return 'for $platform';
+  }
+
+  @override
+  String get browse => 'Browse';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get openMenu => 'Open menu';
 
   @override
   String get onboardingNext => 'Continue';

@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -18,7 +19,7 @@ class FadStoreApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(themeModeProvider);
     final router = ref.watch(appRouterProvider);
-    return MaterialApp.router(
+    final app = MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
@@ -36,6 +37,15 @@ class FadStoreApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       scrollBehavior: const _AppScrollBehavior(),
     );
+    if (!kIsWeb) return app;
+    return InteractiveViewer(
+      minScale: 1,
+      maxScale: 3,
+      panEnabled: false,
+      scaleEnabled: true,
+      clipBehavior: Clip.hardEdge,
+      child: app,
+    );
   }
 }
 
@@ -43,12 +53,18 @@ class _AppScrollBehavior extends MaterialScrollBehavior {
   const _AppScrollBehavior();
 
   @override
-  Set<PointerDeviceKind> get dragDevices => {
-    PointerDeviceKind.touch,
-    PointerDeviceKind.stylus,
-    PointerDeviceKind.invertedStylus,
-    PointerDeviceKind.unknown,
-    PointerDeviceKind.mouse,
-    PointerDeviceKind.trackpad,
-  };
+  Set<PointerDeviceKind> get dragDevices => kIsWeb
+      ? const {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.stylus,
+          PointerDeviceKind.invertedStylus,
+        }
+      : const {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.stylus,
+          PointerDeviceKind.invertedStylus,
+          PointerDeviceKind.unknown,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+        };
 }

@@ -1,10 +1,10 @@
 import 'package:fadstore/core/platform/package_models.dart';
 import 'package:fadstore/core/utils/version.dart';
-import 'package:fadstore/features/catalog/domain/catalog_models.dart';
+import 'package:fadstore/features/store/domain/store_models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-CatalogApp appWith({required String versionName, int versionCode = 0}) {
-  return CatalogApp(
+StoreApp appWith({required String versionName, int versionCode = 0}) {
+  return StoreApp(
     id: 'sample',
     packageName: 'com.fadseclab.sample',
     name: 'Sample',

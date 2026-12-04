@@ -12,10 +12,11 @@ import '../../../core/extensions/l10n.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/brand_mark.dart';
 import '../../../shared/widgets/motion.dart';
+import '../../../shared/widgets/site_footer.dart';
 import '../../../shared/widgets/states.dart';
-import '../domain/catalog_models.dart';
-import 'catalog_providers.dart';
+import '../domain/store_models.dart';
 import 'platform_labels.dart';
+import 'store_providers.dart';
 import 'teaser_home.dart';
 import 'widgets/app_card.dart';
 
@@ -29,9 +30,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
-  String? _category;
-  String? _platform;
-  String _query = '';
   bool _searchOpen = false;
   DateTime? _lastBack;
 
@@ -52,8 +50,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void _closeSearch() {
     _searchController.clear();
     _searchFocus.unfocus();
+    ref.read(storeSearchProvider.notifier).clear();
     setState(() {
-      _query = '';
       _searchOpen = false;
     });
   }
@@ -63,7 +61,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     if (kIsWeb && AppConfig.isTeaser) {
       return const TeaserHome();
     }
-    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
 
     return PopScope(
       canPop: kIsWeb,
@@ -73,19 +71,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: PageTransitionSwitcher(
         duration: AppMotion.duration(context, AppMotion.normal),
         transitionBuilder: fadeThroughTransition,
-        child: catalog.when(
+        child: store.when(
           skipLoadingOnRefresh: true,
           skipLoadingOnReload: true,
           loading: () => const _HomeSkeleton(key: ValueKey('home-loading')),
           error: (error, stack) => ErrorState(
             key: const ValueKey('home-error'),
-            message: error.toString().replaceFirst('CatalogException: ', ''),
-            onRetry: () => ref.read(catalogProvider.notifier).refresh(),
+            message: error.toString().replaceFirst('StoreException: ', ''),
+            onRetry: () => ref.read(storeProvider.notifier).refresh(),
           ),
           data: (snapshot) {
             return KeyedSubtree(
               key: const ValueKey('home-data'),
-              child: _buildCatalog(context, snapshot),
+              child: _buildStore(context, snapshot),
             );
           },
         ),
@@ -110,7 +108,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ..showSnackBar(SnackBar(content: Text(context.l10n.exitConfirm)));
   }
 
-  Widget _buildCatalog(BuildContext context, CatalogSnapshot snapshot) {
+  Widget _buildStore(BuildContext context, StoreSnapshot snapshot) {
+    final query = ref.watch(storeSearchProvider);
+    final platformFilter = ref.watch(storePlatformProvider);
+    final categoryFilter = ref.watch(storeCategoryProvider);
     if (snapshot.store.maintenance) {
       return _Maintenance(snapshot: snapshot);
     }
@@ -123,8 +124,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         )
         .toList(growable: false);
     final selectedPlatform =
-        _platform != null && availablePlatforms.contains(_platform)
-        ? _platform
+        platformFilter != null && availablePlatforms.contains(platformFilter)
+        ? platformFilter
         : null;
 
     final platformApps = selectedPlatform == null
@@ -133,15 +134,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               .where((app) => app.platforms.contains(selectedPlatform))
               .toList(growable: false);
 
-    final categories = <String>{};
+    final selectedCategory = categoryFilter;
+    final categoryValues = <String>{};
     for (final app in platformApps) {
-      if (app.category.trim().isNotEmpty) categories.add(app.category);
+      if (app.category.trim().isNotEmpty) categoryValues.add(app.category);
     }
-    final sortedCategories = categories.toList()
+    final sortedCategories = categoryValues.toList()
       ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-    final selectedCategory = _category != null && categories.contains(_category)
-        ? _category
-        : null;
 
     final filtered = platformApps
         .where((app) {
@@ -149,7 +148,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               app.category.toLowerCase() != selectedCategory.toLowerCase()) {
             return false;
           }
-          final needle = _query.trim().toLowerCase();
+          final needle = query.trim().toLowerCase();
           if (needle.isEmpty) return true;
           return app.name.toLowerCase().contains(needle) ||
               app.summary.toLowerCase().contains(needle) ||
@@ -161,149 +160,200 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final featured = _featuredApp(platformApps);
 
     return RefreshIndicator(
-      onRefresh: () => ref.read(catalogProvider.notifier).refresh(),
-      child: ListView(
+      onRefresh: () => ref.read(storeProvider.notifier).refresh(),
+      child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 96),
-        children: [
-          _PageWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 18),
-                _Header(
-                  isRefreshing: ref.watch(catalogRefreshingProvider),
-                  searchOpen: _searchOpen,
-                  searchController: _searchController,
-                  searchFocus: _searchFocus,
-                  query: _query,
-                  onSearch: _openSearch,
-                  onCloseSearch: _closeSearch,
-                  onQueryChanged: (value) => setState(() => _query = value),
-                  onRefresh: () => ref.read(catalogProvider.notifier).refresh(),
-                ),
-                if (kIsWeb && AppConfig.isTeaser) ...[
-                  const SizedBox(height: 12),
-                  const _TeaserNotice(),
-                ],
-                if (snapshot.isOffline) ...[
-                  const SizedBox(height: 14),
-                  const _OfflineBadge(),
-                ],
-                AnimatedSize(
-                  duration: AppMotion.duration(context, AppMotion.normal),
-                  curve: AppMotion.emphasizedCurve,
-                  alignment: Alignment.topCenter,
-                  child: _searchOpen || featured == null
-                      ? const SizedBox(width: double.infinity)
-                      : Padding(
-                          padding: const EdgeInsets.only(top: 18),
-                          child: _Featured(
-                            app: featured,
-                            onTap: () => context.push('/app/${featured.id}'),
-                          ),
-                        ),
-                ),
-                if (availablePlatforms.isNotEmpty ||
-                    sortedCategories.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    height: 40,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _PlatformFilter(
-                          available: availablePlatforms,
-                          selected: selectedPlatform,
-                          onSelected: (value) =>
-                              setState(() => _platform = value),
-                        ),
-                        const SizedBox(width: 8),
-                        _CategoryChip(
-                          label: context.l10n.all,
-                          icon: Icons.apps_rounded,
-                          selected: selectedCategory == null,
-                          onSelected: () => setState(() => _category = null),
-                        ),
-                        for (final category in sortedCategories) ...[
-                          const SizedBox(width: 8),
-                          _CategoryChip(
-                            label: category,
-                            icon: categoryIcon(category),
-                            selected: selectedCategory == category,
-                            onSelected: () =>
-                                setState(() => _category = category),
-                          ),
-                        ],
-                      ],
+        slivers: [
+          SliverToBoxAdapter(
+            child: _PageWidth(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: kIsWeb ? 24 : 18),
+                  if (kIsWeb)
+                    _StoreIntro(
+                      isRefreshing: ref.watch(storeRefreshingProvider),
+                      onRefresh: () =>
+                          ref.read(storeProvider.notifier).refresh(),
+                    )
+                  else
+                    _Header(
+                      isRefreshing: ref.watch(storeRefreshingProvider),
+                      showBrand: true,
+                      availablePlatforms: availablePlatforms,
+                      selectedPlatform: selectedPlatform,
+                      onPlatformSelected: (value) {
+                        ref.read(storePlatformProvider.notifier).set(value);
+                        final category = ref.read(storeCategoryProvider);
+                        if (category != null) {
+                          final nextApps = value == null
+                              ? apps
+                              : apps.where(
+                                  (app) => app.platforms.contains(value),
+                                );
+                          if (!nextApps.any(
+                            (app) => app.category == category,
+                          )) {
+                            ref.read(storeCategoryProvider.notifier).set(null);
+                          }
+                        }
+                      },
+                      searchOpen: _searchOpen,
+                      searchController: _searchController,
+                      searchFocus: _searchFocus,
+                      onSearch: _openSearch,
+                      onCloseSearch: _closeSearch,
+                      onQueryChanged: ref
+                          .read(storeSearchProvider.notifier)
+                          .update,
+                      onRefresh: () =>
+                          ref.read(storeProvider.notifier).refresh(),
                     ),
+                  if (kIsWeb && AppConfig.isTeaser) ...[
+                    const SizedBox(height: 12),
+                    const _TeaserNotice(),
+                  ],
+                  if (snapshot.isOffline) ...[
+                    const SizedBox(height: 14),
+                    const _OfflineBadge(),
+                  ],
+                  AnimatedSize(
+                    duration: AppMotion.duration(context, AppMotion.normal),
+                    curve: AppMotion.emphasizedCurve,
+                    alignment: Alignment.topCenter,
+                    child:
+                        _searchOpen ||
+                            query.trim().isNotEmpty ||
+                            featured == null
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.only(top: 18),
+                            child: _Featured(
+                              app: featured,
+                              onTap: () => context.push('/app/${featured.id}'),
+                            ),
+                          ),
                   ),
-                ],
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _query.trim().isEmpty
-                            ? context.l10n.allApps
-                            : context.l10n.searchResults,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                    ),
-                    Text(
-                      context.l10n.appsCount(filtered.length),
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  if (!kIsWeb && sortedCategories.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        children: [
+                          _CategoryChip(
+                            label: context.l10n.all,
+                            icon: Icons.apps_rounded,
+                            selected: selectedCategory == null,
+                            onSelected: () => ref
+                                .read(storeCategoryProvider.notifier)
+                                .set(null),
+                          ),
+                          for (final category in sortedCategories) ...[
+                            const SizedBox(width: 8),
+                            _CategoryChip(
+                              label: category,
+                              icon: categoryIcon(category),
+                              selected: selectedCategory == category,
+                              onSelected: () => ref
+                                  .read(storeCategoryProvider.notifier)
+                                  .set(category),
+                            ),
+                          ],
+                        ],
                       ),
                     ),
                   ],
-                ),
-                const SizedBox(height: 12),
-                if (filtered.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 56),
-                    child: EmptyState(
-                      icon: Icons.search_off_rounded,
-                      title: context.l10n.noAppsMatch,
-                      message: context.l10n.noAppsMatchBody,
-                    ),
-                  )
-                else
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final columns = constraints.maxWidth >= 640 ? 2 : 1;
-                      final cardWidth =
-                          (constraints.maxWidth - (columns - 1) * 12) / columns;
-                      final extent = cardWidth < 440 ? 164.0 : 150.0;
-                      return GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: filtered.length,
-                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: columns,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          mainAxisExtent: extent,
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          query.trim().isEmpty
+                              ? context.l10n.allApps
+                              : context.l10n.searchResults,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        itemBuilder: (context, index) {
-                          final app = filtered[index];
-                          return AppCard(
-                            app: app,
-                            onTap: () => context.push('/app/${app.id}'),
-                          );
-                        },
-                      );
-                    },
+                      ),
+                      Text(
+                        context.l10n.appsCount(filtered.length),
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                      ),
+                    ],
                   ),
-              ],
+                  const SizedBox(height: 12),
+                  if (filtered.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 56),
+                      child: EmptyState(
+                        icon: Icons.search_off_rounded,
+                        title: query.trim().isNotEmpty
+                            ? context.l10n.noAppsMatch
+                            : selectedCategory != null
+                            ? context.l10n.noAppsInCategory
+                            : context.l10n.noAppsMatch,
+                        message: query.trim().isNotEmpty
+                            ? context.l10n.noAppsMatchBody
+                            : selectedCategory != null
+                            ? context.l10n.noAppsInCategoryBody
+                            : context.l10n.noAppsMatchBody,
+                      ),
+                    )
+                  else
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final columns = constraints.maxWidth >= 640 ? 2 : 1;
+                        final cardWidth =
+                            (constraints.maxWidth - (columns - 1) * 12) /
+                            columns;
+                        final extent = cardWidth < 440 ? 200.0 : 150.0;
+                        return GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: filtered.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                mainAxisExtent: extent,
+                              ),
+                          itemBuilder: (context, index) {
+                            final app = filtered[index];
+                            return AppCard(
+                              app: app,
+                              onTap: () => context.push('/app/${app.id}'),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
+          if (kIsWeb) const SliverToBoxAdapter(child: SizedBox(height: 56)),
+          if (kIsWeb)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: const SiteFooter(),
+              ),
+            )
+          else
+            const SliverToBoxAdapter(child: SizedBox(height: 96)),
         ],
       ),
     );
   }
 
-  CatalogApp? _featuredApp(List<CatalogApp> apps) {
+  StoreApp? _featuredApp(List<StoreApp> apps) {
     if (apps.isEmpty) return null;
     for (final app in apps) {
       if (app.bannerUrl != null) return app;
@@ -312,13 +362,62 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 }
 
+class _StoreIntro extends StatelessWidget {
+  const _StoreIntro({required this.isRefreshing, required this.onRefresh});
+
+  final bool isRefreshing;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l10n.navStore,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                context.l10n.storeIntro,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onSurface, height: 1.45),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        IconButton(
+          tooltip: context.l10n.refreshStore,
+          onPressed: isRefreshing ? null : onRefresh,
+          icon: isRefreshing
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.refresh_rounded),
+        ),
+      ],
+    );
+  }
+}
+
 class _Header extends StatelessWidget {
   const _Header({
     required this.isRefreshing,
+    required this.showBrand,
+    required this.availablePlatforms,
+    required this.selectedPlatform,
+    required this.onPlatformSelected,
     required this.searchOpen,
     required this.searchController,
     required this.searchFocus,
-    required this.query,
     required this.onSearch,
     required this.onCloseSearch,
     required this.onQueryChanged,
@@ -326,10 +425,13 @@ class _Header extends StatelessWidget {
   });
 
   final bool isRefreshing;
+  final bool showBrand;
+  final List<String> availablePlatforms;
+  final String? selectedPlatform;
+  final ValueChanged<String?> onPlatformSelected;
   final bool searchOpen;
   final TextEditingController searchController;
   final FocusNode searchFocus;
-  final String query;
   final VoidCallback onSearch;
   final VoidCallback onCloseSearch;
   final ValueChanged<String> onQueryChanged;
@@ -340,7 +442,7 @@ class _Header extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return SizedBox(
-      height: 52,
+      height: showBrand ? 64 : 52,
       child: AnimatedSwitcher(
         duration: AppMotion.duration(context, AppMotion.normal),
         switchInCurve: AppMotion.emphasizedCurve,
@@ -394,34 +496,40 @@ class _Header extends StatelessWidget {
             : Row(
                 key: const ValueKey('normal-header'),
                 children: [
-                  const BrandMark(size: 42),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          context.l10n.appTitle,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        Text(
-                          context.l10n.tagline,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
+                  if (showBrand) ...[
+                    const BrandMark(size: 42),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            context.l10n.appTitle,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                          _PlatformMenu(
+                            available: availablePlatforms,
+                            selected: selectedPlatform,
+                            onSelected: onPlatformSelected,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                  ] else
+                    Expanded(
+                      child: Text(
+                        context.l10n.navStore,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                    ),
                   IconButton(
                     tooltip: context.l10n.searchApps,
                     onPressed: onSearch,
                     icon: const Icon(Icons.search_rounded),
                   ),
                   IconButton(
-                    tooltip: context.l10n.refreshCatalog,
+                    tooltip: context.l10n.refreshStore,
                     onPressed: isRefreshing ? null : onRefresh,
                     icon: isRefreshing
                         ? const SizedBox(
@@ -490,7 +598,7 @@ class _OfflineBadge extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
-    final refreshing = ref.watch(catalogRefreshingProvider);
+    final refreshing = ref.watch(storeRefreshingProvider);
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
@@ -509,7 +617,7 @@ class _OfflineBadge extends ConsumerWidget {
           const SizedBox(width: 8),
           Flexible(
             child: Text(
-              context.l10n.offlineCatalog,
+              context.l10n.offlineStore,
               style: Theme.of(context).textTheme.labelMedium
                   ?.copyWith(color: scheme.onSurfaceVariant),
             ),
@@ -518,7 +626,7 @@ class _OfflineBadge extends ConsumerWidget {
           TextButton(
             onPressed: refreshing
                 ? null
-                : () => ref.read(catalogProvider.notifier).refresh(),
+                : () => ref.read(storeProvider.notifier).refresh(),
             style: TextButton.styleFrom(
               visualDensity: VisualDensity.compact,
               minimumSize: const Size(0, 32),
@@ -542,7 +650,7 @@ class _OfflineBadge extends ConsumerWidget {
 class _Featured extends StatelessWidget {
   const _Featured({required this.app, required this.onTap});
 
-  final CatalogApp app;
+  final StoreApp app;
   final VoidCallback onTap;
 
   @override
@@ -654,8 +762,8 @@ class _Featured extends StatelessWidget {
   }
 }
 
-class _PlatformFilter extends StatelessWidget {
-  const _PlatformFilter({
+class _PlatformMenu extends StatelessWidget {
+  const _PlatformMenu({
     required this.available,
     required this.selected,
     required this.onSelected,
@@ -670,15 +778,16 @@ class _PlatformFilter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final label = selected == null
-        ? context.l10n.allPlatforms
+        ? l10n.allPlatforms
         : platformLabel(context, selected!);
     final icon = selected == null
         ? Icons.devices_rounded
-        : _platformIcon(selected!);
+        : platformIcon(selected!);
 
     return PopupMenuButton<String>(
-      tooltip: context.l10n.allPlatforms,
+      tooltip: l10n.allPlatforms,
       onSelected: (value) => onSelected(value == _allValue ? null : value),
       itemBuilder: (context) => [
         PopupMenuItem<String>(
@@ -687,7 +796,7 @@ class _PlatformFilter extends StatelessWidget {
             children: [
               const Icon(Icons.devices_rounded, size: 18),
               const SizedBox(width: 10),
-              Text(context.l10n.allPlatforms),
+              Text(l10n.allPlatforms),
               if (selected == null) ...[
                 const Spacer(),
                 Icon(Icons.check_rounded, size: 18, color: scheme.primary),
@@ -700,7 +809,7 @@ class _PlatformFilter extends StatelessWidget {
             value: platform,
             child: Row(
               children: [
-                Icon(_platformIcon(platform), size: 18),
+                Icon(platformIcon(platform), size: 18),
                 const SizedBox(width: 10),
                 Text(platformLabel(context, platform)),
                 if (selected == platform) ...[
@@ -711,38 +820,22 @@ class _PlatformFilter extends StatelessWidget {
             ),
           ),
       ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(99),
-          border: Border.all(
-            color: selected == null
-                ? scheme.outlineVariant
-                : scheme.primary.withValues(alpha: 0.55),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: scheme.onSurfaceVariant),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: scheme.onSurfaceVariant),
           ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 14, color: scheme.onSurfaceVariant),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: scheme.onSurface,
-                fontWeight: FontWeight.w700,
-                fontSize: 12,
-              ),
-            ),
-            const SizedBox(width: 2),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 16,
-              color: scheme.onSurfaceVariant,
-            ),
-          ],
-        ),
+          Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: 16,
+            color: scheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }
@@ -788,40 +881,6 @@ class _CategoryChip extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       onSelected: (_) => onSelected(),
     );
-  }
-}
-
-IconData _platformIcon(String platform) {
-  switch (platform) {
-    case 'android':
-      return Icons.android_rounded;
-    case 'ios':
-      return Icons.phone_iphone_rounded;
-    case 'windows':
-      return Icons.desktop_windows_rounded;
-    case 'macos':
-      return Icons.laptop_mac_rounded;
-    case 'linux':
-      return Icons.terminal_rounded;
-    default:
-      return Icons.devices_rounded;
-  }
-}
-
-IconData categoryIcon(String category) {
-  switch (category.toLowerCase()) {
-    case 'video':
-      return Icons.videocam_rounded;
-    case 'documents':
-      return Icons.description_rounded;
-    case 'security':
-      return Icons.shield_rounded;
-    case 'development':
-      return Icons.code_rounded;
-    case 'utilities':
-      return Icons.build_rounded;
-    default:
-      return Icons.apps_rounded;
   }
 }
 
@@ -907,12 +966,12 @@ class _HomeSkeleton extends StatelessWidget {
 class _Maintenance extends ConsumerWidget {
   const _Maintenance({required this.snapshot});
 
-  final CatalogSnapshot snapshot;
+  final StoreSnapshot snapshot;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return RefreshIndicator(
-      onRefresh: () => ref.read(catalogProvider.notifier).refresh(),
+      onRefresh: () => ref.read(storeProvider.notifier).refresh(),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -925,7 +984,7 @@ class _Maintenance extends ConsumerWidget {
                   ? context.l10n.maintenanceBody
                   : snapshot.store.message,
               action: FilledButton.icon(
-                onPressed: () => ref.read(catalogProvider.notifier).refresh(),
+                onPressed: () => ref.read(storeProvider.notifier).refresh(),
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(context.l10n.checkAgain),
               ),

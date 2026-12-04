@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import '../../../core/config/app_config.dart';
-import '../domain/catalog_repository.dart';
+import '../domain/store_repository.dart';
 
 class ManifestFetchResult {
   const ManifestFetchResult({
@@ -17,8 +17,8 @@ class ManifestFetchResult {
   final bool notModified;
 }
 
-class ManifestCatalogSource {
-  ManifestCatalogSource({required this.dio, required this.url});
+class ManifestStoreSource {
+  ManifestStoreSource({required this.dio, required this.url});
 
   final Dio dio;
   final String url;
@@ -55,20 +55,20 @@ class ManifestCatalogSource {
     } else if (data is String) {
       final decoded = jsonDecode(data);
       if (decoded is! Map) {
-        throw CatalogException('The catalog is not a JSON object.');
+        throw StoreException('The store is not a JSON object.');
       }
       payload = Map<String, dynamic>.from(decoded);
     } else {
-      throw CatalogException('The catalog response was empty.');
+      throw StoreException('The store response was empty.');
     }
 
     if (payload['apps'] is! List) {
-      throw CatalogException('The catalog is missing its apps list.');
+      throw StoreException('The store is missing its apps list.');
     }
 
     final encodedSize = utf8.encode(jsonEncode(payload)).length;
     if (encodedSize > maxManifestBytes) {
-      throw CatalogException('The catalog exceeds the 1 MiB limit.');
+      throw StoreException('The store exceeds the 1 MiB limit.');
     }
 
     return ManifestFetchResult(
@@ -80,7 +80,7 @@ class ManifestCatalogSource {
   void _validateUrl(String value) {
     final uri = Uri.tryParse(value);
     if (uri == null || !uri.hasScheme) {
-      throw CatalogException('Invalid catalog URL.');
+      throw StoreException('Invalid store URL.');
     }
     if (uri.scheme == 'https') return;
     final isLocal =
@@ -90,6 +90,6 @@ class ManifestCatalogSource {
         uri.host.startsWith('10.') ||
         uri.host.startsWith('172.16.');
     if (isLocal) return;
-    throw CatalogException('The catalog must be served over HTTPS.');
+    throw StoreException('The store must be served over HTTPS.');
   }
 }

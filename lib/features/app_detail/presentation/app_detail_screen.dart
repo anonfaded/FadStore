@@ -1,5 +1,6 @@
 import 'package:animations/animations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,12 +14,14 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/links/external_link_dialog.dart';
 import '../../../shared/widgets/app_icon.dart';
 import '../../../shared/widgets/motion.dart';
+import '../../../shared/widgets/site_footer.dart';
 import '../../../shared/widgets/states.dart';
-import '../../catalog/domain/catalog_models.dart';
-import '../../catalog/presentation/catalog_providers.dart';
-import '../../catalog/presentation/platform_labels.dart';
+import '../../store/domain/store_models.dart';
+import '../../store/presentation/store_providers.dart';
+import '../../store/presentation/platform_labels.dart';
 import '../../install/presentation/app_action_button.dart';
 import '../../install/presentation/install_controller.dart';
+import '../../shell/presentation/web_header.dart';
 
 class AppDetailScreen extends ConsumerWidget {
   const AppDetailScreen({super.key, required this.appId});
@@ -27,60 +30,79 @@ class AppDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final catalog = ref.watch(catalogProvider);
+    final store = ref.watch(storeProvider);
+
+    void goBack() {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/');
+      }
+    }
+
+    final body = SafeArea(
+      top: false,
+      child: PageTransitionSwitcher(
+        duration: AppMotion.duration(context, AppMotion.normal),
+        transitionBuilder: fadeThroughTransition,
+        child: store.when(
+          skipLoadingOnRefresh: true,
+          skipLoadingOnReload: true,
+          loading: () => const LoadingStore(key: ValueKey('detail-loading')),
+          error: (error, stack) => ErrorState(
+            key: const ValueKey('detail-error'),
+            message: error.toString().replaceFirst('StoreException: ', ''),
+            onRetry: () => ref.read(storeProvider.notifier).refresh(),
+          ),
+          data: (snapshot) {
+            final app = snapshot.appById(appId);
+            if (app == null) {
+              return EmptyState(
+                key: const ValueKey('detail-not-found'),
+                icon: Icons.search_off_rounded,
+                title: context.l10n.appNotFound,
+                message: context.l10n.appNotFoundBody,
+                action: FilledButton(
+                  onPressed: () => context.go('/'),
+                  child: Text(context.l10n.backToStore),
+                ),
+              );
+            }
+            return KeyedSubtree(
+              key: ValueKey('detail-${app.id}'),
+              child: _DetailBody(app: app),
+            );
+          },
+        ),
+      ),
+    );
+
+    if (kIsWeb) {
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: SelectionArea(
+            child: Column(
+              children: [
+                WebHeader(showSearch: false, onBack: goBack),
+                Expanded(child: body),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           tooltip: context.l10n.back,
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/');
-            }
-          },
+          onPressed: goBack,
           icon: const Icon(Icons.chevron_left_rounded),
         ),
         title: Text(context.l10n.appDetails),
       ),
-      body: SafeArea(
-        top: false,
-        child: PageTransitionSwitcher(
-          duration: AppMotion.duration(context, AppMotion.normal),
-          transitionBuilder: fadeThroughTransition,
-          child: catalog.when(
-            skipLoadingOnRefresh: true,
-            skipLoadingOnReload: true,
-            loading: () =>
-                const LoadingCatalog(key: ValueKey('detail-loading')),
-            error: (error, stack) => ErrorState(
-              key: const ValueKey('detail-error'),
-              message: error.toString().replaceFirst('CatalogException: ', ''),
-              onRetry: () => ref.read(catalogProvider.notifier).refresh(),
-            ),
-            data: (snapshot) {
-              final app = snapshot.appById(appId);
-              if (app == null) {
-                return EmptyState(
-                  key: const ValueKey('detail-not-found'),
-                  icon: Icons.search_off_rounded,
-                  title: context.l10n.appNotFound,
-                  message: context.l10n.appNotFoundBody,
-                  action: FilledButton(
-                    onPressed: () => context.go('/'),
-                    child: Text(context.l10n.backToStore),
-                  ),
-                );
-              }
-              return KeyedSubtree(
-                key: ValueKey('detail-${app.id}'),
-                child: _DetailBody(app: app),
-              );
-            },
-          ),
-        ),
-      ),
+      body: body,
     );
   }
 }
@@ -88,67 +110,79 @@ class AppDetailScreen extends ConsumerWidget {
 class _DetailBody extends ConsumerWidget {
   const _DetailBody({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bridge = ref.watch(packageBridgeProvider);
     final isAndroid = bridge.isAndroid;
 
-    return ListView(
-      padding: const EdgeInsets.only(bottom: 40),
-      children: [
-        _PageWidth(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 8),
-              if (app.bannerUrl != null)
-                AppBanner(app: app, height: 220, radius: 24)
-              else
-                _GradientHeader(app: app),
-              const SizedBox(height: 18),
-              _Header(app: app),
-              const SizedBox(height: 16),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: AppActionButton(app: app, showErrors: true),
-              ),
-              const SizedBox(height: 18),
-              _MetaStrip(app: app),
-              if (app.screenshots.isNotEmpty) ...[
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: _PageWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 8),
+                if (app.bannerUrl != null)
+                  AppBanner(app: app, height: 220, radius: 24)
+                else
+                  _GradientHeader(app: app),
+                const SizedBox(height: 18),
+                _Header(app: app),
+                const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppActionButton(app: app, showErrors: true),
+                ),
+                const SizedBox(height: 18),
+                _MetaStrip(app: app),
+                if (app.screenshots.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  _ScreenshotStrip(app: app),
+                ],
                 const SizedBox(height: 26),
-                _ScreenshotStrip(app: app),
-              ],
-              const SizedBox(height: 26),
-              _About(app: app),
-              if (app.changelog.isNotEmpty) ...[
+                _About(app: app),
+                if (app.changelog.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  _Changelog(app: app),
+                ],
+                if (app.features.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  _Features(app: app),
+                ],
                 const SizedBox(height: 26),
-                _Changelog(app: app),
-              ],
-              if (app.features.isNotEmpty) ...[
+                const _ReviewsPlaceholder(),
+                if (app.hasIos || (isAndroid && app.isDesktop)) ...[
+                  const SizedBox(height: 26),
+                  _PlatformAvailability(app: app, isAndroid: isAndroid),
+                ],
+                if (!isAndroid && app.variants.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  _Downloads(app: app),
+                ],
+                if (app.permissions.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  _Permissions(app: app),
+                ],
                 const SizedBox(height: 26),
-                _Features(app: app),
+                _Developer(app: app),
               ],
-              const SizedBox(height: 26),
-              const _ReviewsPlaceholder(),
-              if (app.hasIos || (isAndroid && app.isDesktop)) ...[
-                const SizedBox(height: 26),
-                _PlatformAvailability(app: app, isAndroid: isAndroid),
-              ],
-              if (!isAndroid && app.variants.isNotEmpty) ...[
-                const SizedBox(height: 26),
-                _Downloads(app: app),
-              ],
-              if (app.permissions.isNotEmpty) ...[
-                const SizedBox(height: 26),
-                _Permissions(app: app),
-              ],
-              const SizedBox(height: 26),
-              _Developer(app: app),
-            ],
+            ),
           ),
         ),
+        if (kIsWeb) const SliverToBoxAdapter(child: SizedBox(height: 40)),
+        if (kIsWeb)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: const SiteFooter(),
+            ),
+          )
+        else
+          const SliverToBoxAdapter(child: SizedBox(height: 40)),
       ],
     );
   }
@@ -157,7 +191,7 @@ class _DetailBody extends ConsumerWidget {
 class _GradientHeader extends StatelessWidget {
   const _GradientHeader({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +215,7 @@ class _GradientHeader extends StatelessWidget {
 class _Header extends StatelessWidget {
   const _Header({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -214,7 +248,7 @@ class _Header extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant, height: 1.4),
+                    ?.copyWith(color: scheme.onSurface, height: 1.4),
               ),
               const SizedBox(height: 10),
               Row(
@@ -275,7 +309,7 @@ class _Badge extends StatelessWidget {
 class _MetaStrip extends StatelessWidget {
   const _MetaStrip({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -387,7 +421,7 @@ class _MetaItem extends StatelessWidget {
 class _ScreenshotStrip extends ConsumerWidget {
   const _ScreenshotStrip({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -443,7 +477,7 @@ class _ScreenshotStrip extends ConsumerWidget {
 class _About extends StatelessWidget {
   const _About({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -456,7 +490,7 @@ class _About extends StatelessWidget {
           app.description,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             height: 1.55,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
@@ -467,7 +501,7 @@ class _About extends StatelessWidget {
 class _Changelog extends StatelessWidget {
   const _Changelog({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -527,10 +561,7 @@ class _Changelog extends StatelessWidget {
                         child: Text(
                           change,
                           style: Theme.of(context).textTheme.bodySmall
-                              ?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                                height: 1.4,
-                              ),
+                              ?.copyWith(color: scheme.onSurface, height: 1.4),
                         ),
                       ),
                     ],
@@ -547,7 +578,7 @@ class _Changelog extends StatelessWidget {
 class _Features extends StatelessWidget {
   const _Features({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -591,7 +622,7 @@ class _Features extends StatelessWidget {
 class _PlatformAvailability extends StatelessWidget {
   const _PlatformAvailability({required this.app, required this.isAndroid});
 
-  final CatalogApp app;
+  final StoreApp app;
   final bool isAndroid;
 
   @override
@@ -681,7 +712,7 @@ class _PlatformAvailability extends StatelessWidget {
             children: [
               for (var i = 0; i < rows.length; i++) ...[
                 if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                rows[i],
+                Material(type: MaterialType.transparency, child: rows[i]),
               ],
             ],
           ),
@@ -694,7 +725,7 @@ class _PlatformAvailability extends StatelessWidget {
 class _Downloads extends ConsumerWidget {
   const _Downloads({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -714,33 +745,36 @@ class _Downloads extends ConsumerWidget {
             children: [
               for (var i = 0; i < app.variants.length; i++) ...[
                 if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                ListTile(
-                  dense: true,
-                  leading: Icon(
-                    _variantIcon(app.variants[i]),
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  title: Text(
-                    variantLabel(context, app.variants[i]),
-                    style: Theme.of(context).textTheme.labelLarge,
-                  ),
-                  subtitle: Text(formatBytes(app.variants[i].sizeBytes)),
-                  trailing: IconButton(
-                    tooltip: context.l10n.download,
-                    onPressed: () async {
-                      final confirmed = await confirmExternalLink(
-                        context,
-                        url: app.variants[i].url,
-                        title: context.l10n.openDownloadTitle(app.name),
-                        subtitle: context.l10n.downloadLinkBody,
-                        icon: Icons.download_rounded,
-                      );
-                      if (!confirmed || !context.mounted) return;
-                      await ref
-                          .read(installControllerProvider.notifier)
-                          .downloadInBrowser(app, variant: app.variants[i]);
-                    },
-                    icon: const Icon(Icons.download_rounded),
+                Material(
+                  type: MaterialType.transparency,
+                  child: ListTile(
+                    dense: true,
+                    leading: Icon(
+                      _variantIcon(app.variants[i]),
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    title: Text(
+                      variantLabel(context, app.variants[i]),
+                      style: Theme.of(context).textTheme.labelLarge,
+                    ),
+                    subtitle: Text(formatBytes(app.variants[i].sizeBytes)),
+                    trailing: IconButton(
+                      tooltip: context.l10n.download,
+                      onPressed: () async {
+                        final confirmed = await confirmExternalLink(
+                          context,
+                          url: app.variants[i].url,
+                          title: context.l10n.openDownloadTitle(app.name),
+                          subtitle: context.l10n.downloadLinkBody,
+                          icon: Icons.download_rounded,
+                        );
+                        if (!confirmed || !context.mounted) return;
+                        await ref
+                            .read(installControllerProvider.notifier)
+                            .downloadInBrowser(app, variant: app.variants[i]);
+                      },
+                      icon: const Icon(Icons.download_rounded),
+                    ),
                   ),
                 ),
               ],
@@ -770,7 +804,7 @@ class _Downloads extends ConsumerWidget {
 class _Permissions extends StatelessWidget {
   const _Permissions({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
@@ -807,7 +841,7 @@ class _Permissions extends StatelessWidget {
                 subtitle: Text(
                   permission.reason,
                   style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant),
+                      ?.copyWith(color: scheme.onSurface),
                 ),
               ),
           ],
@@ -820,7 +854,7 @@ class _Permissions extends StatelessWidget {
 class _Developer extends StatelessWidget {
   const _Developer({required this.app});
 
-  final CatalogApp app;
+  final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
