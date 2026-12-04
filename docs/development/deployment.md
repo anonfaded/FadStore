@@ -30,25 +30,26 @@ record through Cloudflare while GitHub is issuing it.
 
 ```sh
 dart run tool/build_store.dart --base-url http://<LAN-IP>:8082 --offline
-flutter build web --release \
-  --dart-define=FADSTORE_MANIFEST_URL=http://<LAN-IP>:8082/v1/index.json \
-  --dart-define=FADSTORE_TEASER=true
+flutter build web --release --dart-define=FADSTORE_TEASER=true
 cp -R build/web build/teaser-web
 mkdir -p build/teaser-web/v1
 cp -R build/store/v1/. build/teaser-web/v1/
 python3 tool/preview_server.py --port 8082 --root build/teaser-web
 ```
 
+The teaser never fetches the manifest, but the copied `/v1` keeps the preview
+host complete.
+
 Open `http://localhost:8082` or `http://<LAN-IP>:8082` on a phone.
 
 ## When the web client is ready
 
-Build and deploy `build/web` instead of `web_teaser`, but keep `/v1` and
-`/v1/assets` on the same host:
+Build and deploy `build/web` instead of the teaser, but keep `/v1` and
+`/v1/assets` on the same host. The web client reads the manifest from its own
+origin:
 
 ```sh
-flutter build web --release \
-  --dart-define=FADSTORE_MANIFEST_URL=https://apps.fadseclab.com/v1/index.json
+flutter build web --release
 ```
 
 Copy `build/web` to the Pages root, then copy `build/store/v1` to `/v1`. Keep

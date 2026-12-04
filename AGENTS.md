@@ -37,12 +37,13 @@ flutter test
 dart format lib tool
 ```
 
-Local catalog + web:
+Local catalog + web (one dev-server port):
 
 ```sh
-dart run tool/build_store.dart --base-url http://localhost:8080
-python3 -m http.server 8080 --directory build/store
-flutter run -d chrome --dart-define=FADSTORE_MANIFEST_URL=http://localhost:8080/v1/index.json
+dart run tool/build_store.dart --base-url ""
+rm -rf web/v1
+cp -R build/store/v1 web/v1
+flutter run -d chrome
 ```
 
 Device testing and release steps:

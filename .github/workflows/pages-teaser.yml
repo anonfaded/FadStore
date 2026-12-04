@@ -33,7 +33,6 @@ jobs:
       - name: Build web preview
         run: |
           flutter build web --release \
-            --dart-define=FADSTORE_MANIFEST_URL=https://apps.fadseclab.com/v1/index.json \
             --dart-define=FADSTORE_TEASER=true
       - name: Assemble Pages site
         run: |

@@ -32,8 +32,9 @@
   links and the back stack work on web.
 - Web uses `usePathUrlStrategy()`. Keep `web/_redirects` in sync for SPA
   fallback.
-- The shell switches between `NavigationBar` (narrow) and `NavigationRail`
-  (wide). Do not duplicate navigation state in screens.
+- The shell switches between `NavigationBar` (narrow screens or windows shorter
+  than 480 logical pixels) and `NavigationRail` (wide, taller windows). Do not
+  duplicate navigation state in screens.
 
 ## Platform actions
 

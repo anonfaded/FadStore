@@ -120,3 +120,8 @@ dist/v1/assets/<id>/screenshots/1-<sha8>.png
 The manifest is the only source. The client does not read the old `config.json`
 or per-app `metadata.json` files, and there is no legacy fallback path.
 
+On web, the client resolves the manifest from the page's own origin
+(`/v1/index.json`), so the app and catalog deploy together. The Android client
+uses `https://apps.fadseclab.com/v1/index.json`. A `FADSTORE_MANIFEST_URL`
+dart-define overrides both for local or staging builds.
+
