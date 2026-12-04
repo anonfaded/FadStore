@@ -27,36 +27,41 @@
 
 ## Navigation
 
-- `go_router` with `StatefulShellRoute.indexedStack` for the four Android tabs.
+- `go_router` with `StatefulShellRoute.indexedStack` for the Android tabs.
 - Android switches between `NavigationBar` (narrow screens or windows shorter
-  than 480 logical pixels) and `NavigationRail` (wide, taller windows). Web
-  never uses these.
-- Web is store-only. Updates, Library, Account and Settings are Android-only;
-  their web routes redirect to `/`.
-- Web always uses `WebSidebar` on the home, at every width. The sidebar header
-  carries the brand and the platform dropdown ("FadStore for Android"), then
-  search, the category chips and the Android QR card pinned at the bottom. The
-  body has no platform or category filter row.
+  than 480 logical pixels) and `NavigationRail` (wide, taller windows). The
+  platform picker sits in the header and the category chips in the body.
+- Web has two branches: Store and Account. Updates and Library are Android-only;
+  their web routes redirect to `/`. Settings live inside Account; `/settings`
+  redirects to `/account`.
+- Desktop web uses `WebSidebar`. Below 1000px a mobile bar with a custom
+  two-line hamburger opens the same sidebar in a drawer. The sidebar header
+  carries the brand and platform dropdown, then search, dynamic category chips,
+  Account and the QR card pinned at the bottom.
 - Category chips are dynamic: they list only categories available for the
   selected platform. Changing platform clears a category that no longer exists.
   The body shows "No apps in this category" when the combination is empty.
   Android keeps its own platform/category filter row; web moves both to the
   sidebar.
+- The Account hub is one screen on phone and web: FadSec ID at the top, then
+  Settings (appearance, store, installation and about). There is no separate
+  Settings tab or nested settings route.
 - Web pages end with a full-width `SiteFooter` that carries project and legal
   links, the copyright and an inline GPL link. It has a stable minimum height
   and sits at the bottom of the viewport when the content is short. Its Store
   link clears filters and returns to the top of the store.
-- Web text is selectable (`SelectionArea`). Mouse drag-scrolling is disabled on
-  web so a drag selects text; the wheel still scrolls. The selection highlight
-  uses the theme primary colour. Selectable content text stays on `onSurface`
-  (white in dark mode) so it reads white over the red highlight; Flutter does
-  not recolour glyphs on selection. Interactive chrome (sidebar, app cards,
-  footer) is excluded from selection so its taps and links always win.
-- Pinch zoom is allowed: the viewport is user-scalable and the engine surfaces
-  use `touch-action: pinch-zoom`.
+- Web text is selectable everywhere (`SelectionArea`), including the sidebar,
+  cards and footer. Mouse drag-scrolling is disabled on web so a drag selects
+  text; the wheel still scrolls. The selection highlight uses the theme primary
+  colour. Selectable content text stays on `onSurface` so dark-theme selection
+  reads white over the red highlight.
+- Pinch zoom is native: Flutter 3.50 configures `maximum-scale=5.0`, and the web
+  shell uses a native `InteractiveViewer`. No CSS `touch-action` overrides.
 - Hover uses the neutral `surfaceContainerHigh`; primary/red hover overlays are
   reserved for selected state only.
 - App cards are one tap target. Do not add nested action buttons inside a card.
+- The QR uses the brand colour, circular modules/eyes and a circular FadSec
+  icon inside a themed white card.
 - App details are a top-level route (`/app/:id`) with the web header and footer,
   outside the shell, so deep links and the back stack work on web.
 - Web uses `usePathUrlStrategy()`. Keep `web/_redirects` in sync for SPA
