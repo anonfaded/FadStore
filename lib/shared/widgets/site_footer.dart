@@ -131,6 +131,41 @@ class SiteFooter extends ConsumerWidget {
                         ],
                       ),
                       _FooterColumn(
+                        title: l10n.communitySupport,
+                        links: [
+                          _FooterLink(
+                            label: l10n.discord,
+                            icon: Icons.forum_outlined,
+                            onPressed: () => openExternalLink(
+                              context,
+                              url: AppConfig.discordUrl,
+                              title: l10n.openDiscordTitle,
+                              icon: Icons.forum_outlined,
+                            ),
+                          ),
+                          _FooterLink(
+                            label: l10n.supportOnPatreon,
+                            icon: Icons.favorite_outline_rounded,
+                            onPressed: () => openExternalLink(
+                              context,
+                              url: AppConfig.supportUrl,
+                              title: l10n.openPatreonTitle,
+                              icon: Icons.favorite_outline_rounded,
+                            ),
+                          ),
+                          _FooterLink(
+                            label: l10n.fadcamPro,
+                            icon: Icons.workspace_premium_outlined,
+                            onPressed: () => openExternalLink(
+                              context,
+                              url: AppConfig.fadcamProUrl,
+                              title: l10n.openFadcamProTitle,
+                              icon: Icons.workspace_premium_outlined,
+                            ),
+                          ),
+                        ],
+                      ),
+                      _FooterColumn(
                         title: l10n.footerLegal,
                         links: [
                           _FooterLink(
@@ -179,7 +214,7 @@ class SiteFooter extends ConsumerWidget {
                           icon: Icons.gavel_rounded,
                         ),
                         style: TextButton.styleFrom(
-                          foregroundColor: scheme.primary,
+                          foregroundColor: scheme.onSurface,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                           minimumSize: const Size(0, 28),
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -258,7 +293,7 @@ class _FooterLink extends StatelessWidget {
       icon: Icon(icon, size: 16),
       label: Text(label),
       style: TextButton.styleFrom(
-        foregroundColor: scheme.onSurfaceVariant,
+        foregroundColor: scheme.onSurface,
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         minimumSize: const Size(0, 34),

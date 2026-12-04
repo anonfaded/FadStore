@@ -1,6 +1,7 @@
 import 'package:animations/animations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +14,7 @@ import '../../../core/platform/platform_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/links/external_link_dialog.dart';
 import '../../../shared/widgets/app_icon.dart';
+import '../../../shared/widgets/fadcam_pro_card.dart';
 import '../../../shared/widgets/motion.dart';
 import '../../../shared/widgets/site_footer.dart';
 import '../../../shared/widgets/states.dart';
@@ -21,7 +23,6 @@ import '../../store/presentation/store_providers.dart';
 import '../../store/presentation/platform_labels.dart';
 import '../../install/presentation/app_action_button.dart';
 import '../../install/presentation/install_controller.dart';
-import '../../shell/presentation/web_header.dart';
 
 class AppDetailScreen extends ConsumerWidget {
   const AppDetailScreen({super.key, required this.appId});
@@ -31,6 +32,7 @@ class AppDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(storeProvider);
+    final app = store.value?.appById(appId);
 
     void goBack() {
       if (context.canPop()) {
@@ -84,7 +86,7 @@ class AppDetailScreen extends ConsumerWidget {
           child: SelectionArea(
             child: Column(
               children: [
-                WebHeader(showSearch: false, onBack: goBack),
+                _DetailTopBar(app: app, onBack: goBack),
                 Expanded(child: body),
               ],
             ),
@@ -100,9 +102,67 @@ class AppDetailScreen extends ConsumerWidget {
           onPressed: goBack,
           icon: const Icon(Icons.chevron_left_rounded),
         ),
-        title: Text(context.l10n.appDetails),
+        title: Row(
+          children: [
+            if (app != null) ...[
+              AppIcon(app: app, size: 26, radius: 7),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: Text(
+                app?.name ?? context.l10n.appDetails,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
       ),
       body: body,
+    );
+  }
+}
+
+class _DetailTopBar extends StatelessWidget {
+  const _DetailTopBar({required this.app, required this.onBack});
+
+  final StoreApp? app;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    return Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+      ),
+      child: Row(
+        children: [
+          IconButton(
+            tooltip: l10n.back,
+            onPressed: onBack,
+            icon: const Icon(Icons.chevron_left_rounded, size: 22),
+          ),
+          const SizedBox(width: 2),
+          if (app != null) ...[
+            AppIcon(app: app!, size: 30, radius: 8),
+            const SizedBox(width: 10),
+          ] else
+            const SizedBox(width: 4),
+          Expanded(
+            child: Text(
+              app?.name ?? l10n.appDetails,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -125,21 +185,15 @@ class _DetailBody extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 8),
-                if (app.bannerUrl != null)
-                  AppBanner(app: app, height: 220, radius: 24)
-                else
-                  _GradientHeader(app: app),
-                const SizedBox(height: 18),
+                if (app.bannerUrl != null) ...[
+                  _CoverImage(app: app),
+                  const SizedBox(height: 18),
+                ],
                 _Header(app: app),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppActionButton(app: app, showErrors: true),
-                ),
                 const SizedBox(height: 18),
-                _MetaStrip(app: app),
+                _QuickFacts(app: app),
                 if (app.screenshots.isNotEmpty) ...[
-                  const SizedBox(height: 26),
+                  const SizedBox(height: 24),
                   _ScreenshotStrip(app: app),
                 ],
                 const SizedBox(height: 26),
@@ -151,6 +205,10 @@ class _DetailBody extends ConsumerWidget {
                 if (app.features.isNotEmpty) ...[
                   const SizedBox(height: 26),
                   _Features(app: app),
+                ],
+                if (app.links['pro'] != null) ...[
+                  const SizedBox(height: 26),
+                  FadcamProCard(url: app.links['pro']!),
                 ],
                 const SizedBox(height: 26),
                 const _ReviewsPlaceholder(),
@@ -188,26 +246,53 @@ class _DetailBody extends ConsumerWidget {
   }
 }
 
-class _GradientHeader extends StatelessWidget {
-  const _GradientHeader({required this.app});
+class _CoverImage extends StatelessWidget {
+  const _CoverImage({required this.app});
 
   final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      height: 180,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primaryContainer, scheme.surfaceContainerHigh],
+    final url = app.bannerUrl;
+    if (url == null) return const SizedBox.shrink();
+    return Semantics(
+      button: true,
+      label: context.l10n.viewImage,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => _openImagePreview(context, url, aspectRatio: 16 / 9),
+          child: AppBanner(app: app, height: 200, radius: 24),
         ),
       ),
-      alignment: Alignment.center,
-      child: AppIcon(app: app, size: 92, radius: 22),
+    );
+  }
+}
+
+class _PreviewableIcon extends StatelessWidget {
+  const _PreviewableIcon({required this.app});
+
+  final StoreApp app;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = Hero(
+      tag: app.heroTag,
+      transitionOnUserGestures: true,
+      child: AppIcon(app: app, size: 84, radius: 20),
+    );
+    final url = app.iconUrl;
+    if (url == null) return icon;
+    return Semantics(
+      button: true,
+      label: context.l10n.viewImage,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          onTap: () => _openImagePreview(context, url, aspectRatio: 1),
+          child: icon,
+        ),
+      ),
     );
   }
 }
@@ -220,53 +305,70 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Row(
+    final summary = app.summary.isEmpty ? app.description : app.summary;
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Hero(
-          tag: app.heroTag,
-          transitionOnUserGestures: true,
-          child: AppIcon(app: app, size: 84, radius: 20),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(app.name, style: Theme.of(context).textTheme.headlineSmall),
-              const SizedBox(height: 4),
-              Text(
-                app.developer.name,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                app.summary.isEmpty ? app.description : app.summary,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurface, height: 1.4),
-              ),
-              const SizedBox(height: 10),
-              Row(
+        Row(
+          children: [
+            _PreviewableIcon(app: app),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Badge(
-                    icon: app.isAndroid
-                        ? Icons.android_rounded
-                        : Icons.desktop_windows_rounded,
-                    label: appPlatformSummary(context, app),
+                  Text(
+                    app.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                  if (app.category.trim().isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    _Badge(icon: Icons.category_outlined, label: app.category),
-                  ],
+                  const SizedBox(height: 3),
+                  Text(
+                    app.developer.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ],
               ),
-            ],
+            ),
+            const SizedBox(width: 12),
+            AppActionButton(
+              app: app,
+              compact: true,
+              showErrors: true,
+              preferGet: true,
+            ),
+          ],
+        ),
+        if (summary.trim().isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Text(
+            summary,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: scheme.onSurface, height: 1.45),
           ),
+        ],
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _Badge(
+              icon: app.isAndroid
+                  ? Icons.android_rounded
+                  : Icons.desktop_windows_rounded,
+              label: appPlatformSummary(context, app),
+            ),
+            if (app.category.trim().isNotEmpty)
+              _Badge(icon: Icons.category_outlined, label: app.category),
+          ],
         ),
       ],
     );
@@ -306,59 +408,91 @@ class _Badge extends StatelessWidget {
   }
 }
 
-class _MetaStrip extends StatelessWidget {
-  const _MetaStrip({required this.app});
+class _QuickFacts extends StatelessWidget {
+  const _QuickFacts({required this.app});
 
   final StoreApp app;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final items = <Widget>[
-      _MetaItem(
-        icon: Icons.new_releases_rounded,
-        label: context.l10n.version,
-        value: app.versionName,
-      ),
+    final l10n = context.l10n;
+    final facts = <_Fact>[
+      _Fact(Icons.new_releases_rounded, l10n.version, app.versionName),
       if (app.resolvedSizeBytes != null)
-        _MetaItem(
-          icon: Icons.storage_rounded,
-          label: context.l10n.size,
-          value: formatBytes(app.resolvedSizeBytes),
+        _Fact(
+          Icons.storage_rounded,
+          l10n.size,
+          formatBytes(app.resolvedSizeBytes),
         ),
       if (app.publishedAt != null)
-        _MetaItem(
-          icon: Icons.update_rounded,
-          label: context.l10n.updated,
-          value: formatDate(app.publishedAt!.toIso8601String()),
+        _Fact(
+          Icons.update_rounded,
+          l10n.updated,
+          formatDate(app.publishedAt!.toIso8601String()),
         ),
       if (app.minSdk > 0)
-        _MetaItem(
-          icon: Icons.android_rounded,
-          label: context.l10n.minAndroid,
-          value: context.l10n.apiLevel(app.minSdk),
+        _Fact(
+          Icons.android_rounded,
+          l10n.minAndroid,
+          l10n.apiLevel(app.minSdk),
         ),
     ];
+    if (facts.isEmpty) return const SizedBox.shrink();
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columns = constraints.maxWidth < 560 ? 2 : items.length;
-        const spacing = 14.0;
+        final columns = constraints.maxWidth < 560 ? 2 : facts.length;
+        const gap = 18.0;
         final itemWidth =
-            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+            (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: scheme.outlineVariant),
+            border: Border.symmetric(
+              horizontal: BorderSide(color: scheme.outlineVariant),
+            ),
           ),
           child: Wrap(
-            spacing: spacing,
+            spacing: gap,
             runSpacing: 14,
             children: [
-              for (final item in items) SizedBox(width: itemWidth, child: item),
+              for (final fact in facts)
+                SizedBox(
+                  width: itemWidth,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Icon(fact.icon, size: 14, color: scheme.primary),
+                      ),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              fact.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              fact.value,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
             ],
           ),
         );
@@ -367,55 +501,12 @@ class _MetaStrip extends StatelessWidget {
   }
 }
 
-class _MetaItem extends StatelessWidget {
-  const _MetaItem({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+class _Fact {
+  const _Fact(this.icon, this.label, this.value);
 
   final IconData icon;
   final String label;
   final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Icon(icon, size: 15, color: scheme.onSurfaceVariant),
-        ),
-        const SizedBox(width: 9),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: Theme.of(context).textTheme.labelSmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: Theme.of(context).textTheme.labelLarge,
-                softWrap: true,
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _ScreenshotStrip extends ConsumerWidget {
@@ -435,33 +526,30 @@ class _ScreenshotStrip extends ConsumerWidget {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: app.screenshots.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 10),
+            separatorBuilder: (context, index) => const SizedBox(width: 6),
             itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () => showDialog<void>(
-                  context: context,
-                  barrierColor: Theme.of(context)
-                      .extension<AppPalette>()!
-                      .viewerBackground,
-                  builder: (context) => _ScreenshotViewer(
-                    urls: app.screenshots,
-                    initialIndex: index,
-                  ),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: CachedNetworkImage(
-                    imageUrl: app.screenshots[index],
-                    width: 150,
-                    height: 300,
-                    memCacheWidth: 500,
-                    fit: BoxFit.cover,
-                    placeholder: (context, value) =>
-                        const ShimmerBox(width: 150, height: 300, radius: 0),
-                    errorWidget: (context, value, error) => Container(
-                      width: 150,
-                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                      child: const Icon(Icons.broken_image_outlined),
+              return MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () =>
+                      _openImageViewer(context, app.screenshots, index),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: CachedNetworkImage(
+                      imageUrl: app.screenshots[index],
+                      width: 160,
+                      height: 300,
+                      memCacheWidth: 520,
+                      fit: BoxFit.cover,
+                      placeholder: (context, value) =>
+                          const ShimmerBox(width: 160, height: 300, radius: 0),
+                      errorWidget: (context, value, error) => Container(
+                        width: 160,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHigh,
+                        child: const Icon(Icons.broken_image_outlined),
+                      ),
                     ),
                   ),
                 ),
@@ -588,34 +676,95 @@ class _Features extends StatelessWidget {
       children: [
         _SectionTitle(context.l10n.features),
         const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final feature in app.features)
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: scheme.outlineVariant),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.check_rounded, size: 14, color: scheme.primary),
-                    const SizedBox(width: 6),
-                    Text(feature, style: Theme.of(context).textTheme.bodySmall),
-                  ],
-                ),
-              ),
-          ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const gap = 10.0;
+            final columns = constraints.maxWidth >= 560 ? 2 : 1;
+            final itemWidth =
+                (constraints.maxWidth - gap * (columns - 1)) / columns;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final feature in app.features)
+                  SizedBox(
+                    width: itemWidth,
+                    child: Material(
+                      color: scheme.surfaceContainerLow,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(color: scheme.outlineVariant),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 34,
+                              height: 34,
+                              decoration: BoxDecoration(
+                                color: scheme.primary.withValues(alpha: 0.10),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                _featureIcon(feature),
+                                size: 18,
+                                color: scheme.primary,
+                              ),
+                            ),
+                            const SizedBox(width: 11),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 1),
+                                child: Text(
+                                  feature,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: scheme.onSurface,
+                                        height: 1.35,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
+  }
+
+  IconData _featureIcon(String feature) {
+    final value = feature.toLowerCase();
+    if (value.contains('screen')) return Icons.screen_share_outlined;
+    if (value.contains('stream')) return Icons.sensors_rounded;
+    if (value.contains('remote')) return Icons.settings_remote_rounded;
+    if (value.contains('record') || value.contains('video')) {
+      return Icons.videocam_outlined;
+    }
+    if (value.contains('resolution') ||
+        value.contains('bitrate') ||
+        value.contains('audio')) {
+      return Icons.tune_rounded;
+    }
+    if (value.contains('privacy') ||
+        value.contains('secure') ||
+        value.contains('offline')) {
+      return Icons.shield_outlined;
+    }
+    if (value.contains('storage')) return Icons.sd_storage_outlined;
+    if (value.contains('notification')) {
+      return Icons.notifications_none_rounded;
+    }
+    if (value.contains('update')) return Icons.system_update_alt_rounded;
+    return Icons.check_circle_outline_rounded;
   }
 }
 
@@ -628,30 +777,25 @@ class _PlatformAvailability extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final rows = <Widget>[];
 
     if (app.hasIos) {
       final url = app.iosListingUrl;
       rows.add(
-        ListTile(
-          leading: Icon(
-            Icons.phone_iphone_rounded,
-            color: scheme.onSurfaceVariant,
-          ),
-          title: Text(context.l10n.platformIos),
-          subtitle: Text(
-            url == null ? context.l10n.comingSoon : context.l10n.getForIos,
-          ),
-          trailing: url == null
+        _PlatformTile(
+          icon: Icons.phone_iphone_rounded,
+          title: l10n.platformIos,
+          subtitle: url == null ? l10n.comingSoon : l10n.getForIos,
+          trailingLabel: url == null ? null : l10n.getForIos,
+          trailingIcon: Icons.open_in_new_rounded,
+          onTap: url == null
               ? null
-              : TextButton(
-                  onPressed: () => openExternalLink(
-                    context,
-                    url: url,
-                    title: context.l10n.openIosTitle,
-                    icon: Icons.phone_iphone_rounded,
-                  ),
-                  child: Text(context.l10n.getForIos),
+              : () => openExternalLink(
+                  context,
+                  url: url,
+                  title: l10n.openIosTitle,
+                  icon: Icons.phone_iphone_rounded,
                 ),
         ),
       );
@@ -659,36 +803,21 @@ class _PlatformAvailability extends StatelessWidget {
 
     if (isAndroid && app.isDesktop) {
       for (final platform in app.desktopPlatforms) {
+        final variant = app.defaultVariantForPlatform(platform);
         rows.add(
-          ListTile(
-            leading: Icon(
-              Icons.desktop_windows_rounded,
-              color: scheme.onSurfaceVariant,
-            ),
-            title: Text(platformLabel(context, platform)),
-            subtitle: Text(
-              app.defaultVariantForPlatform(platform) == null
-                  ? context.l10n.desktopBuild
-                  : variantLabel(
-                      context,
-                      app.defaultVariantForPlatform(platform)!,
-                    ),
-            ),
-            trailing: TextButton(
-              onPressed: () => openExternalLink(
-                context,
-                url: '${AppConfig.websiteUrl}/app/${app.id}',
-                title: context.l10n.openStorePageTitle,
-                icon: Icons.language_rounded,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(context.l10n.openOnWeb),
-                  const SizedBox(width: 4),
-                  const Icon(Icons.open_in_new_rounded, size: 14),
-                ],
-              ),
+          _PlatformTile(
+            icon: _platformIcon(platform),
+            title: platformLabel(context, platform),
+            subtitle: variant == null
+                ? l10n.desktopBuild
+                : variantLabel(context, variant),
+            trailingLabel: l10n.openOnWeb,
+            trailingIcon: Icons.open_in_new_rounded,
+            onTap: () => openExternalLink(
+              context,
+              url: '${AppConfig.websiteUrl}/app/${app.id}',
+              title: l10n.openStorePageTitle,
+              icon: Icons.language_rounded,
             ),
           ),
         );
@@ -700,25 +829,39 @@ class _PlatformAvailability extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(context.l10n.availableOn),
+        _SectionTitle(l10n.availableOn),
         const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
+        Material(
+          color: scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: scheme.outlineVariant),
+            side: BorderSide(color: scheme.outlineVariant),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               for (var i = 0; i < rows.length; i++) ...[
                 if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                Material(type: MaterialType.transparency, child: rows[i]),
+                rows[i],
               ],
             ],
           ),
         ),
       ],
     );
+  }
+
+  IconData _platformIcon(String platform) {
+    switch (platform) {
+      case 'windows':
+        return Icons.desktop_windows_rounded;
+      case 'macos':
+        return Icons.laptop_mac_rounded;
+      case 'linux':
+        return Icons.terminal_rounded;
+      default:
+        return Icons.devices_other_rounded;
+    }
   }
 }
 
@@ -730,52 +873,43 @@ class _Downloads extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionTitle(context.l10n.downloads),
+        _SectionTitle(l10n.downloads),
         const SizedBox(height: 10),
-        Container(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerLow,
+        Material(
+          color: scheme.surfaceContainerLow,
+          shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: scheme.outlineVariant),
+            side: BorderSide(color: scheme.outlineVariant),
           ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               for (var i = 0; i < app.variants.length; i++) ...[
                 if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-                Material(
-                  type: MaterialType.transparency,
-                  child: ListTile(
-                    dense: true,
-                    leading: Icon(
-                      _variantIcon(app.variants[i]),
-                      color: scheme.onSurfaceVariant,
-                    ),
-                    title: Text(
-                      variantLabel(context, app.variants[i]),
-                      style: Theme.of(context).textTheme.labelLarge,
-                    ),
-                    subtitle: Text(formatBytes(app.variants[i].sizeBytes)),
-                    trailing: IconButton(
-                      tooltip: context.l10n.download,
-                      onPressed: () async {
-                        final confirmed = await confirmExternalLink(
-                          context,
-                          url: app.variants[i].url,
-                          title: context.l10n.openDownloadTitle(app.name),
-                          subtitle: context.l10n.downloadLinkBody,
-                          icon: Icons.download_rounded,
-                        );
-                        if (!confirmed || !context.mounted) return;
-                        await ref
-                            .read(installControllerProvider.notifier)
-                            .downloadInBrowser(app, variant: app.variants[i]);
-                      },
-                      icon: const Icon(Icons.download_rounded),
-                    ),
-                  ),
+                _PlatformTile(
+                  icon: _variantIcon(app.variants[i]),
+                  title: variantLabel(context, app.variants[i]),
+                  subtitle: formatBytes(app.variants[i].sizeBytes),
+                  trailingLabel: l10n.download,
+                  trailingIcon: Icons.download_rounded,
+                  onTap: () async {
+                    final variant = app.variants[i];
+                    final confirmed = await confirmExternalLink(
+                      context,
+                      url: variant.url,
+                      title: l10n.openDownloadTitle(app.name),
+                      subtitle: l10n.downloadLinkBody,
+                      icon: Icons.download_rounded,
+                    );
+                    if (!confirmed || !context.mounted) return;
+                    await ref
+                        .read(installControllerProvider.notifier)
+                        .downloadInBrowser(app, variant: variant);
+                  },
                 ),
               ],
             ],
@@ -801,6 +935,97 @@ class _Downloads extends ConsumerWidget {
   }
 }
 
+class _PlatformTile extends StatelessWidget {
+  const _PlatformTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.trailingLabel,
+    this.trailingIcon = Icons.chevron_right_rounded,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final String? trailingLabel;
+  final IconData trailingIcon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: scheme.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, size: 19, color: scheme.primary),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
+                ],
+              ),
+            ),
+            if (trailingLabel != null) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      trailingLabel!,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Icon(trailingIcon, size: 14, color: scheme.primary),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Permissions extends StatelessWidget {
   const _Permissions({required this.app});
 
@@ -811,12 +1036,13 @@ class _Permissions extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-      child: Container(
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
+      child: Material(
+        color: scheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: scheme.outlineVariant),
+          side: BorderSide(color: scheme.outlineVariant),
         ),
+        clipBehavior: Clip.antiAlias,
         child: ExpansionTile(
           tilePadding: const EdgeInsets.symmetric(horizontal: 16),
           childrenPadding: const EdgeInsets.only(bottom: 8),
@@ -1201,26 +1427,122 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _ScreenshotViewer extends StatefulWidget {
-  const _ScreenshotViewer({required this.urls, required this.initialIndex});
+void _openImagePreview(
+  BuildContext context,
+  String url, {
+  required double aspectRatio,
+}) {
+  final scheme = Theme.of(context).colorScheme;
+  final palette = Theme.of(context).extension<AppPalette>()!;
+  final maxImageHeight = MediaQuery.sizeOf(context).height * 0.62;
+  showDialog<void>(
+    context: context,
+    barrierColor: palette.viewerBackground.withValues(alpha: 0.88),
+    builder: (context) {
+      return Dialog(
+        backgroundColor: scheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxImageHeight),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: AspectRatio(
+                      aspectRatio: aspectRatio,
+                      child: ColoredBox(
+                        color: scheme.surfaceContainerHigh,
+                        child: CachedNetworkImage(
+                          imageUrl: url,
+                          fit: BoxFit.contain,
+                          memCacheWidth: 1200,
+                          placeholder: (context, value) => const Center(
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          errorWidget: (context, value, error) => Icon(
+                            Icons.broken_image_outlined,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(context.l10n.close),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+void _openImageViewer(
+  BuildContext context,
+  List<String> urls,
+  int initialIndex,
+) {
+  if (urls.isEmpty) return;
+  showDialog<void>(
+    context: context,
+    barrierColor: Theme.of(context).extension<AppPalette>()!.viewerBackground,
+    builder: (context) => _ImageViewer(urls: urls, initialIndex: initialIndex),
+  );
+}
+
+class _ImageViewer extends StatefulWidget {
+  const _ImageViewer({required this.urls, required this.initialIndex});
 
   final List<String> urls;
   final int initialIndex;
 
   @override
-  State<_ScreenshotViewer> createState() => _ScreenshotViewerState();
+  State<_ImageViewer> createState() => _ImageViewerState();
 }
 
-class _ScreenshotViewerState extends State<_ScreenshotViewer> {
+class _ImageViewerState extends State<_ImageViewer> {
   late final PageController _controller = PageController(
     initialPage: widget.initialIndex,
   );
   late int _index = widget.initialIndex;
 
+  bool get _hasMultiple => widget.urls.length > 1;
+
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  void _step(int delta) {
+    final next = (_index + delta).clamp(0, widget.urls.length - 1);
+    if (next == _index) return;
+    _controller.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   @override
@@ -1229,57 +1551,118 @@ class _ScreenshotViewerState extends State<_ScreenshotViewer> {
     return Dialog(
       backgroundColor: palette.viewerBackground,
       insetPadding: EdgeInsets.zero,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _controller,
-            itemCount: widget.urls.length,
-            onPageChanged: (value) => setState(() => _index = value),
-            itemBuilder: (context, index) {
-              return InteractiveViewer(
-                minScale: 1,
-                maxScale: 4,
-                child: Center(
-                  child: CachedNetworkImage(
-                    imageUrl: widget.urls[index],
-                    memCacheWidth: 1600,
-                    fit: BoxFit.contain,
-                    placeholder: (context, value) =>
-                        const Center(child: CircularProgressIndicator()),
-                    errorWidget: (context, value, error) => Icon(
-                      Icons.broken_image_outlined,
-                      color: palette.viewerForeground,
+      child: CallbackShortcuts(
+        bindings: <ShortcutActivator, VoidCallback>{
+          const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _step(-1),
+          const SingleActivator(LogicalKeyboardKey.arrowRight): () => _step(1),
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              Navigator.of(context).pop(),
+        },
+        child: Focus(
+          autofocus: true,
+          child: Stack(
+            children: [
+              PageView.builder(
+                controller: _controller,
+                itemCount: widget.urls.length,
+                onPageChanged: (value) => setState(() => _index = value),
+                itemBuilder: (context, index) {
+                  return InteractiveViewer(
+                    minScale: 1,
+                    maxScale: 4,
+                    child: Center(
+                      child: CachedNetworkImage(
+                        imageUrl: widget.urls[index],
+                        memCacheWidth: 1600,
+                        fit: BoxFit.contain,
+                        placeholder: (context, value) =>
+                            const Center(child: CircularProgressIndicator()),
+                        errorWidget: (context, value, error) => Icon(
+                          Icons.broken_image_outlined,
+                          color: palette.viewerForeground,
+                        ),
+                      ),
                     ),
+                  );
+                },
+              ),
+              if (_hasMultiple && _index > 0)
+                _ViewerArrow(
+                  alignment: Alignment.centerLeft,
+                  icon: Icons.chevron_left_rounded,
+                  tooltip: context.l10n.previousImage,
+                  onPressed: () => _step(-1),
+                ),
+              if (_hasMultiple && _index < widget.urls.length - 1)
+                _ViewerArrow(
+                  alignment: Alignment.centerRight,
+                  icon: Icons.chevron_right_rounded,
+                  tooltip: context.l10n.nextImage,
+                  onPressed: () => _step(1),
+                ),
+              Positioned(
+                top: 14,
+                right: 14,
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      if (_hasMultiple)
+                        Text(
+                          context.l10n.screenshotCounter(
+                            _index + 1,
+                            widget.urls.length,
+                          ),
+                          style: TextStyle(color: palette.onOverlayMuted),
+                        ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        tooltip: context.l10n.close,
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                        color: palette.viewerForeground,
+                      ),
+                    ],
                   ),
                 ),
-              );
-            },
-          ),
-          Positioned(
-            top: 14,
-            right: 14,
-            child: SafeArea(
-              child: Row(
-                children: [
-                  Text(
-                    context.l10n.screenshotCounter(
-                      _index + 1,
-                      widget.urls.length,
-                    ),
-                    style: TextStyle(color: palette.onOverlayMuted),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    tooltip: context.l10n.close,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                    color: palette.viewerForeground,
-                  ),
-                ],
               ),
-            ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ViewerArrow extends StatelessWidget {
+  const _ViewerArrow({
+    required this.alignment,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final Alignment alignment;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = Theme.of(context).extension<AppPalette>()!;
+    return Align(
+      alignment: alignment,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: IconButton(
+          tooltip: tooltip,
+          onPressed: onPressed,
+          icon: Icon(icon),
+          color: palette.viewerForeground,
+          style: IconButton.styleFrom(
+            backgroundColor: palette.overlayCircle,
+            minimumSize: const Size(42, 42),
+          ),
+        ),
       ),
     );
   }

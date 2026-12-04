@@ -1,43 +1,50 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:qr_flutter/qr_flutter.dart';
+import 'package:pretty_qr_code/pretty_qr_code.dart';
 
-import '../../app/design_tokens.dart';
 import '../../core/config/app_config.dart';
 
-/// The Android download QR in the app's brand colours and shape language.
+/// The Android download QR: black data modules, theme-red patterns.
 class AppQrCode extends StatelessWidget {
-  const AppQrCode({super.key, this.size = 176});
+  const AppQrCode({
+    super.key,
+    this.size = 176,
+    this.data = AppConfig.androidDownloadUrl,
+    this.image,
+  });
 
   final double size;
+  final String data;
+  final ImageProvider? image;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final brand =
-        Theme.of(context).extension<AppPalette>()?.brand ?? scheme.primary;
 
     return Container(
+      width: size + 20,
+      height: size + 20,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: brand.withValues(alpha: 0.28)),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: scheme.outlineVariant),
       ),
-      child: QrImageView(
-        data: AppConfig.androidDownloadUrl,
-        version: QrVersions.auto,
-        size: size,
-        padding: EdgeInsets.zero,
-        backgroundColor: Colors.white,
-        errorCorrectionLevel: QrErrorCorrectLevel.H,
-        embeddedImage: const AssetImage('assets/branding/app_icon_qr.png'),
-        embeddedImageStyle: QrEmbeddedImageStyle(
-          size: Size.square(size * 0.23),
-        ),
-        eyeStyle: QrEyeStyle(eyeShape: QrEyeShape.circle, color: brand),
-        dataModuleStyle: QrDataModuleStyle(
-          dataModuleShape: QrDataModuleShape.circle,
-          color: brand,
+      child: PrettyQrView.data(
+        data: data,
+        errorCorrectLevel: QrErrorCorrectLevel.H,
+        decoration: PrettyQrDecoration(
+          // ignore: experimental_member_use
+          shape: PrettyQrShape.custom(
+            const PrettyQrSmoothSymbol(color: Colors.black),
+            finderPattern: PrettyQrSmoothSymbol(color: scheme.primary),
+            alignmentPatterns: PrettyQrSmoothSymbol(color: scheme.primary),
+          ),
+          background: Colors.white,
+          quietZone: PrettyQrQuietZone.zero,
+          image: PrettyQrDecorationImage(
+            image: image ?? const AssetImage('assets/branding/app_icon_qr.png'),
+            scale: image == null ? 0.25 : 0.22,
+          ),
         ),
       ),
     );

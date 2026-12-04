@@ -36,34 +36,46 @@
   redirects to `/account`.
 - Desktop web uses `WebSidebar`. Below 1000px a mobile bar with a custom
   two-line hamburger opens the same sidebar in a drawer. The sidebar header
-  carries the brand and platform dropdown, then search, dynamic category chips,
-  Account and the QR card pinned at the bottom.
+  carries the brand and platform dropdown, then search and dynamic category
+  chips. Store and Account sit together at the bottom, above the QR card.
 - Category chips are dynamic: they list only categories available for the
   selected platform. Changing platform clears a category that no longer exists.
   The body shows "No apps in this category" when the combination is empty.
   Android keeps its own platform/category filter row; web moves both to the
   sidebar.
 - The Account hub is one screen on phone and web: FadSec ID at the top, then
-  Settings (appearance, store, installation and about). There is no separate
-  Settings tab or nested settings route.
-- Web pages end with a full-width `SiteFooter` that carries project and legal
-  links, the copyright and an inline GPL link. It has a stable minimum height
-  and sits at the bottom of the viewport when the content is short. Its Store
-  link clears filters and returns to the top of the store.
+  Settings (appearance, store, installation, FadCam Pro, community and about).
+  There is no separate Settings tab or nested settings route. FadCam Pro
+  management and downloads are marked "Coming soon"; the Patreon shop is the
+  current outbound link.
+- Community links are global: Discord and general Patreon support live in the
+  Account hub and `SiteFooter`, not on individual app records.
+- Web pages end with a full-width `SiteFooter` that carries project, community
+  and legal links, the copyright and an inline GPL link. It has a stable minimum
+  height and sits at the bottom of the viewport when the content is short. Its
+  Store link clears filters and returns to the top of the store.
 - Web text is selectable everywhere (`SelectionArea`), including the sidebar,
   cards and footer. Mouse drag-scrolling is disabled on web so a drag selects
   text; the wheel still scrolls. The selection highlight uses the theme primary
   colour. Selectable content text stays on `onSurface` so dark-theme selection
   reads white over the red highlight.
-- Pinch zoom is native: Flutter 3.50 configures `maximum-scale=5.0`, and the web
-  shell uses a native `InteractiveViewer`. No CSS `touch-action` overrides.
-- Hover uses the neutral `surfaceContainerHigh`; primary/red hover overlays are
-  reserved for selected state only.
+- Pinch zoom is native: Flutter 3.50 configures `maximum-scale=5.0`. Do not wrap
+  the whole app in an `InteractiveViewer`; it steals two-finger scroll.
+- Hover uses the neutral `surfaceContainerHigh`; primary/red is reserved for
+  primary actions and brand accents, not for selected filters or navigation.
 - App cards are one tap target. Do not add nested action buttons inside a card.
-- The QR uses the brand colour, circular modules/eyes and a circular FadSec
-  icon inside a themed white card.
-- App details are a top-level route (`/app/:id`) with the web header and footer,
-  outside the shell, so deep links and the back stack work on web.
+- The QR is a clean square, high-contrast code. Use `pretty_qr_code` for the
+  smooth custom design; keep scanning contrast first. The same component powers
+  the store QR and per-app Android download sheets.
+- App details are a top-level route (`/app/:id`) with a contextual top bar
+  (back + app name/icon) and the page footer, outside the shell. Do not repeat
+  the store brand or its links inside an app page. The header keeps the app
+  identity and the primary Get action; version, size, updated date and minimum
+  Android level sit in a compact fact strip directly below it. Screenshots are
+  horizontally scrollable with tight gutters and open in a keyboard-navigable
+  viewer. App icon and cover previews open in a padded, constrained dialog.
+- FadCam Pro is a FadCam-specific teaser card. There is no Pro purchase or
+  management flow inside FadStore yet; the card says so and links to Patreon.
 - Web uses `usePathUrlStrategy()`. Keep `web/_redirects` in sync for SPA
   fallback. Do not duplicate navigation state in screens.
 
@@ -71,8 +83,9 @@
 
 - Android client: install, update, open and uninstall Android builds through the
   native bridge.
-- Web client: download the build for the detected platform. List every
-  available variant below the primary action.
+- Web client: download the build for the detected platform. Android APKs on
+  desktop web open a QR/download sheet instead of starting a file download.
+  List every available variant below the primary action.
 - iOS: no install. An `ios` link opens the iOS listing; without a link the UI
   shows "Coming soon".
 - Desktop: per-platform installers (Windows, macOS, Linux), never a generic

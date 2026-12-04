@@ -296,7 +296,7 @@ class _SidebarMenuIcon extends StatelessWidget {
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(width: 22, height: 2, decoration: line),
         const SizedBox(height: 5),

@@ -860,11 +860,7 @@ class _CategoryChip extends StatelessWidget {
     return ChoiceChip(
       avatar: icon == null
           ? null
-          : Icon(
-              icon,
-              size: 14,
-              color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
-            ),
+          : Icon(icon, size: 14, color: scheme.onSurface),
       label: Text(label),
       selected: selected,
       showCheckmark: false,

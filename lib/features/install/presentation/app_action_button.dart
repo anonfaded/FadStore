@@ -7,6 +7,7 @@ import '../../../shared/links/external_link_dialog.dart';
 import '../../../core/extensions/l10n.dart';
 import '../../../core/platform/platform_providers.dart';
 import '../../../core/utils/version.dart';
+import '../../../shared/sheets/app_download_sheet.dart';
 import '../../../shared/widgets/motion.dart';
 import '../../store/domain/store_models.dart';
 import 'install_controller.dart';
@@ -19,11 +20,15 @@ class AppActionButton extends ConsumerWidget {
     required this.app,
     this.compact = false,
     this.showErrors = false,
+    this.preferGet = false,
   });
 
   final StoreApp app;
   final bool compact;
   final bool showErrors;
+
+  /// Uses a single "Get" action label on detail pages.
+  final bool preferGet;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,7 +77,7 @@ class AppActionButton extends ConsumerWidget {
       if (webPlatform == 'ios') {
         if (iosUrl != null) {
           label = (compact ? l10n.get : l10n.getForIos).toUpperCase();
-          actionIcon = Icons.phone_iphone_rounded;
+          actionIcon = preferGet ? null : Icons.phone_iphone_rounded;
           enabled = true;
           onPressed = () => openExternalLink(
             context,
@@ -91,24 +96,32 @@ class AppActionButton extends ConsumerWidget {
         }
       } else if (platformVariant != null) {
         label =
-            (compact
+            (preferGet
+                    ? l10n.get
+                    : compact
                     ? l10n.download
                     : webPlatform == 'android'
                     ? l10n.downloadApk
                     : l10n.download)
                 .toUpperCase();
-        actionIcon = Icons.download_rounded;
+        actionIcon = preferGet ? null : Icons.download_rounded;
         enabled = true;
-        onPressed = () => _download(context, ref, app, platformVariant);
+        onPressed = () => _downloadOrQr(context, ref, app, platformVariant);
       } else if (app.androidVariants.isNotEmpty) {
-        label = (compact ? l10n.download : l10n.downloadApk).toUpperCase();
-        actionIcon = Icons.download_rounded;
+        label =
+            (preferGet
+                    ? l10n.get
+                    : compact
+                    ? l10n.download
+                    : l10n.downloadApk)
+                .toUpperCase();
+        actionIcon = preferGet ? null : Icons.download_rounded;
         enabled = true;
         onPressed = () =>
-            _download(context, ref, app, app.defaultAndroidVariant);
+            _downloadOrQr(context, ref, app, app.defaultAndroidVariant);
       } else if (iosUrl != null) {
         label = (compact ? l10n.get : l10n.getForIos).toUpperCase();
-        actionIcon = Icons.phone_iphone_rounded;
+        actionIcon = preferGet ? null : Icons.phone_iphone_rounded;
         enabled = true;
         onPressed = () => openExternalLink(
           context,
@@ -126,7 +139,7 @@ class AppActionButton extends ConsumerWidget {
     } else if (!app.isAndroid || !hasAndroidBuild) {
       if (iosUrl != null) {
         label = (compact ? l10n.get : l10n.getForIos).toUpperCase();
-        actionIcon = Icons.phone_iphone_rounded;
+        actionIcon = preferGet ? null : Icons.phone_iphone_rounded;
         enabled = true;
         onPressed = () => openExternalLink(
           context,
@@ -198,8 +211,8 @@ class AppActionButton extends ConsumerWidget {
         }
       };
     } else {
-      label = l10n.install.toUpperCase();
-      actionIcon = Icons.download_rounded;
+      label = (preferGet ? l10n.get : l10n.install).toUpperCase();
+      actionIcon = preferGet ? null : Icons.download_rounded;
       enabled = true;
       onPressed = () => _install(context, ref, app);
     }
@@ -280,6 +293,26 @@ class AppActionButton extends ConsumerWidget {
           installingText: context.l10n.installing,
         );
   }
+
+  Future<void> _downloadOrQr(
+    BuildContext context,
+    WidgetRef ref,
+    StoreApp app,
+    AppVariant? variant,
+  ) async {
+    final selected = variant ?? app.defaultAndroidVariant;
+    if (selected == null) return;
+    if (_isDesktopWeb && selected.platform == 'android') {
+      await showAppDownloadSheet(context, app: app, variant: selected);
+      return;
+    }
+    await _download(context, ref, app, selected);
+  }
+
+  bool get _isDesktopWeb =>
+      kIsWeb &&
+      defaultTargetPlatform != TargetPlatform.android &&
+      defaultTargetPlatform != TargetPlatform.iOS;
 
   Future<void> _download(
     BuildContext context,

@@ -139,6 +139,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenshots => 'Screenshots';
 
   @override
+  String get viewImage => 'View image';
+
+  @override
+  String get previousImage => 'Previous image';
+
+  @override
+  String get nextImage => 'Next image';
+
+  @override
   String get aboutThisApp => 'About this app';
 
   @override
@@ -414,6 +423,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get system => 'System';
+
+  @override
+  String get communitySupport => 'Community & support';
+
+  @override
+  String get discord => 'Discord';
+
+  @override
+  String get discordBody => 'Join the community for help and release news.';
+
+  @override
+  String get supportOnPatreon => 'Support the project';
+
+  @override
+  String get patreonSupportBody => 'General donations and memberships.';
+
+  @override
+  String get fadcamPro => 'FadCam Pro';
+
+  @override
+  String get fadcamProStoreBody =>
+      'FadCam Pro management and downloads are coming to FadStore. Until then, get it from the Patreon shop.';
+
+  @override
+  String get openPatreonShop => 'Open Patreon shop';
+
+  @override
+  String get openDiscordTitle => 'Open Discord?';
+
+  @override
+  String get openPatreonTitle => 'Open Patreon?';
+
+  @override
+  String get openFadcamProTitle => 'Open the FadCam Pro shop?';
+
+  @override
+  String getAppOnAndroid(String app) {
+    return 'Get $app on Android';
+  }
+
+  @override
+  String get scanToInstall =>
+      'Scan with your phone camera, or download the APK below.';
 
   @override
   String get store => 'Store';

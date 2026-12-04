@@ -47,6 +47,9 @@ class AppConfig {
       'https://github.com/anonfaded/FadStore/releases/latest';
   static const String developerUrl = 'https://github.com/anonfaded';
   static const String supportEmail = 'contact@fadseclab.com';
+  static const String discordUrl = 'https://discord.gg/kvAZvdkuuN';
+  static const String supportUrl = 'https://www.patreon.com/cw/Fadedx';
+  static const String fadcamProUrl = 'https://www.patreon.com/cw/Fadedx/shop';
   static const String privacyUrl = 'https://fadseclab.com/privacy';
   static const String termsUrl = 'https://fadseclab.com/terms';
 
