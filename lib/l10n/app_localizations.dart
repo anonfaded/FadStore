@@ -199,7 +199,7 @@ abstract class AppLocalizations {
   /// No description provided for @offlineCatalog.
   ///
   /// In en, this message translates to:
-  /// **'Offline — showing the saved catalog'**
+  /// **'Couldn\'t refresh — showing the saved catalog'**
   String get offlineCatalog;
 
   /// No description provided for @featured.

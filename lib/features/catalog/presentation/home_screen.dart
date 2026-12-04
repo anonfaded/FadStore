@@ -484,14 +484,15 @@ class _TeaserNotice extends StatelessWidget {
   }
 }
 
-class _OfflineBadge extends StatelessWidget {
+class _OfflineBadge extends ConsumerWidget {
   const _OfflineBadge();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final refreshing = ref.watch(catalogRefreshingProvider);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(99),
@@ -501,15 +502,36 @@ class _OfflineBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.wifi_off_rounded,
+            Icons.sync_problem_rounded,
             size: 14,
             color: scheme.onSurfaceVariant,
           ),
           const SizedBox(width: 8),
-          Text(
-            context.l10n.offlineCatalog,
-            style: Theme.of(context).textTheme.labelMedium
-                ?.copyWith(color: scheme.onSurfaceVariant),
+          Flexible(
+            child: Text(
+              context.l10n.offlineCatalog,
+              style: Theme.of(context).textTheme.labelMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ),
+          const SizedBox(width: 2),
+          TextButton(
+            onPressed: refreshing
+                ? null
+                : () => ref.read(catalogProvider.notifier).refresh(),
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              minimumSize: const Size(0, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: refreshing
+                ? const SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : Text(context.l10n.retry),
           ),
         ],
       ),

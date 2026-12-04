@@ -51,6 +51,9 @@ class CatalogController extends AsyncNotifier<CatalogSnapshot> {
   Future<void> refresh() async {
     final repository = ref.read(catalogRepositoryProvider);
     final refreshing = ref.read(catalogRefreshingProvider.notifier);
+    if (!state.hasValue) {
+      state = const AsyncLoading<CatalogSnapshot>();
+    }
     refreshing.set(true);
     try {
       state = await AsyncValue.guard(() => repository.load(forceRefresh: true));

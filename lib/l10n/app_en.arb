@@ -24,7 +24,7 @@
   "noAppsMatch": "No apps match",
   "noAppsMatchBody": "Try another name or category.",
   "refreshCatalog": "Refresh catalog",
-  "offlineCatalog": "Offline — showing the saved catalog",
+  "offlineCatalog": "Couldn't refresh — showing the saved catalog",
   "featured": "Featured",
   "maintenanceTitle": "FadStore is under maintenance",
   "maintenanceBody": "Please check back soon.",

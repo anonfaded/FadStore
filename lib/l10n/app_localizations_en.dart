@@ -69,7 +69,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshCatalog => 'Refresh catalog';
 
   @override
-  String get offlineCatalog => 'Offline — showing the saved catalog';
+  String get offlineCatalog => 'Couldn\'t refresh — showing the saved catalog';
 
   @override
   String get featured => 'Featured';

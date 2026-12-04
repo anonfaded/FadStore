@@ -42,9 +42,9 @@ class _AppShellState extends ConsumerState<AppShell>
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final wide = width >= 900;
-    final extended = width >= 1200;
+    final size = MediaQuery.sizeOf(context);
+    final wide = size.width >= 900 && size.height >= 480;
+    final extended = size.width >= 1200;
     final updatesCount = ref.watch(updatesCountProvider);
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
