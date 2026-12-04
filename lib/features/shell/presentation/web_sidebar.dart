@@ -81,6 +81,7 @@ class _WebSidebarState extends ConsumerState<WebSidebar> {
     final categoryFilter = ref.watch(storeCategoryProvider);
     final onAccount = GoRouterState.of(context).matchedLocation
         .startsWith('/account');
+    final onStore = GoRouterState.of(context).uri.path == '/';
 
     const platformOrder = ['android', 'ios', 'windows', 'macos', 'linux'];
     final platforms = platformOrder
@@ -312,33 +313,32 @@ class _WebSidebarState extends ConsumerState<WebSidebar> {
                             ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      Divider(color: scheme.outlineVariant),
-                      const SizedBox(height: 6),
-                      TextButton.icon(
-                        onPressed: () => context.go('/account'),
-                        icon: const Icon(Icons.person_rounded, size: 18),
-                        label: Text(l10n.accountTitle),
-                        style: TextButton.styleFrom(
-                          backgroundColor: onAccount
-                              ? scheme.primary.withValues(alpha: 0.14)
-                              : Colors.transparent,
-                          foregroundColor: onAccount
-                              ? scheme.primary
-                              : scheme.onSurface,
-                          alignment: Alignment.centerLeft,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          minimumSize: const Size(0, 40),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _SidebarButton(
+                        icon: Icons.storefront_rounded,
+                        label: l10n.navStore,
+                        selected: onStore,
+                        onTap: _goHome,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _SidebarButton(
+                        icon: Icons.person_rounded,
+                        label: l10n.accountTitle,
+                        selected: onAccount,
+                        onTap: () => context.go('/account'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               if (!AppConfig.isTeaser)
@@ -370,17 +370,13 @@ class _PlatformRow extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Row(
       children: [
-        Icon(
-          icon,
-          size: 18,
-          color: selected ? scheme.primary : scheme.onSurfaceVariant,
-        ),
+        Icon(icon, size: 18, color: scheme.onSurface),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             label,
             style: TextStyle(
-              color: selected ? scheme.primary : scheme.onSurface,
+              color: scheme.onSurface,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
@@ -388,6 +384,44 @@ class _PlatformRow extends StatelessWidget {
         if (selected)
           Icon(Icons.check_rounded, size: 18, color: scheme.primary),
       ],
+    );
+  }
+}
+
+class _SidebarButton extends StatelessWidget {
+  const _SidebarButton({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return TextButton.icon(
+      onPressed: onTap,
+      icon: Icon(
+        icon,
+        size: 18,
+        color: selected ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      style: TextButton.styleFrom(
+        backgroundColor: selected
+            ? scheme.surfaceContainerHigh
+            : Colors.transparent,
+        foregroundColor: scheme.onSurface,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        minimumSize: const Size(0, 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        alignment: Alignment.center,
+      ),
     );
   }
 }
@@ -409,9 +443,7 @@ class _SidebarChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: selected
-          ? scheme.primary.withValues(alpha: 0.16)
-          : scheme.surfaceContainerLow,
+      color: selected ? scheme.primary : scheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(99),
       child: InkWell(
         onTap: onTap,
@@ -421,9 +453,7 @@ class _SidebarChip extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(99),
             border: Border.all(
-              color: selected
-                  ? scheme.primary.withValues(alpha: 0.55)
-                  : scheme.outlineVariant,
+              color: selected ? scheme.primary : scheme.outlineVariant,
             ),
           ),
           child: Row(
@@ -432,13 +462,13 @@ class _SidebarChip extends StatelessWidget {
               Icon(
                 icon,
                 size: 14,
-                color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
               ),
               const SizedBox(width: 5),
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: selected ? scheme.primary : scheme.onSurface,
+                  color: selected ? scheme.onPrimary : scheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
               ),

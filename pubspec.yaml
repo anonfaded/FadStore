@@ -26,7 +26,7 @@ dependencies:
   cupertino_ui: ^1.1.7
   permission_handler: ^13.0.2
   animations: ^3.0.0
-  qr_flutter: ^4.1.0
+  pretty_qr_code: ^3.6.0
 
 dev_dependencies:
   flutter_test:

@@ -11,6 +11,7 @@ import '../../../core/providers/app_info_providers.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/links/external_link_dialog.dart';
 import '../../../shared/sheets/app_sheet.dart';
+import '../../../shared/widgets/fadcam_pro_card.dart';
 import '../../store/presentation/store_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -41,19 +42,46 @@ class SettingsScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    if (context.canPop()) ...[
-                      IconButton(
-                        tooltip: l10n.back,
-                        onPressed: () => context.pop(),
-                        icon: const Icon(Icons.chevron_left_rounded),
+                    TextButton.icon(
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go('/');
+                        }
+                      },
+                      icon: const Icon(Icons.storefront_rounded, size: 15),
+                      label: Text(l10n.navStore),
+                      style: TextButton.styleFrom(
+                        foregroundColor: scheme.onSurfaceVariant,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        minimumSize: const Size(0, 30),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        textStyle: Theme.of(context).textTheme.labelMedium,
                       ),
-                      const SizedBox(width: 2),
-                    ],
+                    ),
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: 14,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 6),
                     Text(
                       l10n.accountTitle,
-                      style: Theme.of(context).textTheme.headlineSmall,
+                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  l10n.accountTitle,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -81,24 +109,33 @@ class SettingsScreen extends ConsumerWidget {
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                         const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
+                        Row(
                           children: [
-                            _ThemeChip(
-                              label: l10n.dark,
-                              value: ThemeMode.dark,
-                              selected: themeMode == ThemeMode.dark,
+                            Expanded(
+                              child: _ThemeOption(
+                                label: l10n.dark,
+                                value: ThemeMode.dark,
+                                icon: Icons.dark_mode_rounded,
+                                selected: themeMode == ThemeMode.dark,
+                              ),
                             ),
-                            _ThemeChip(
-                              label: l10n.light,
-                              value: ThemeMode.light,
-                              selected: themeMode == ThemeMode.light,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _ThemeOption(
+                                label: l10n.light,
+                                value: ThemeMode.light,
+                                icon: Icons.light_mode_rounded,
+                                selected: themeMode == ThemeMode.light,
+                              ),
                             ),
-                            _ThemeChip(
-                              label: l10n.system,
-                              value: ThemeMode.system,
-                              selected: themeMode == ThemeMode.system,
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _ThemeOption(
+                                label: l10n.system,
+                                value: ThemeMode.system,
+                                icon: Icons.brightness_auto_rounded,
+                                selected: themeMode == ThemeMode.system,
+                              ),
                             ),
                           ],
                         ),
@@ -169,6 +206,48 @@ class SettingsScreen extends ConsumerWidget {
                         leading: const Icon(Icons.verified_user_outlined),
                         title: Text(l10n.apkVerification),
                         subtitle: Text(l10n.apkVerificationBody),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                _SectionLabel(l10n.fadcamPro),
+                const FadcamProCard(),
+                const SizedBox(height: 22),
+                _SectionLabel(l10n.communitySupport),
+                _Panel(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: const Icon(Icons.forum_outlined),
+                        title: Text(l10n.discord),
+                        subtitle: Text(l10n.discordBody),
+                        trailing: const Icon(
+                          Icons.open_in_new_rounded,
+                          size: 16,
+                        ),
+                        onTap: () => openExternalLink(
+                          context,
+                          url: AppConfig.discordUrl,
+                          title: l10n.openDiscordTitle,
+                          icon: Icons.forum_outlined,
+                        ),
+                      ),
+                      const Divider(height: 1),
+                      ListTile(
+                        leading: const Icon(Icons.favorite_outline_rounded),
+                        title: Text(l10n.supportOnPatreon),
+                        subtitle: Text(l10n.patreonSupportBody),
+                        trailing: const Icon(
+                          Icons.open_in_new_rounded,
+                          size: 16,
+                        ),
+                        onTap: () => openExternalLink(
+                          context,
+                          url: AppConfig.supportUrl,
+                          title: l10n.openPatreonTitle,
+                          icon: Icons.favorite_outline_rounded,
+                        ),
                       ),
                     ],
                   ),
@@ -289,10 +368,7 @@ class _AccountCard extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            scheme.primary.withValues(alpha: 0.16),
-            scheme.surfaceContainerLow,
-          ],
+          colors: [scheme.surfaceContainerLow, scheme.surfaceContainer],
         ),
       ),
       child: Column(
@@ -306,10 +382,8 @@ class _AccountCard extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: scheme.surface.withValues(alpha: 0.55),
-                  border: Border.all(
-                    color: scheme.primary.withValues(alpha: 0.35),
-                  ),
+                  color: scheme.surface,
+                  border: Border.all(color: scheme.outlineVariant),
                 ),
                 child: Icon(
                   Icons.person_rounded,
@@ -343,7 +417,7 @@ class _AccountCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: scheme.primary.withValues(alpha: 0.14),
+              color: scheme.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(99),
             ),
             child: Text(
@@ -360,24 +434,177 @@ class _AccountCard extends StatelessWidget {
   }
 }
 
-class _ThemeChip extends ConsumerWidget {
-  const _ThemeChip({
+class _ThemeOption extends ConsumerWidget {
+  const _ThemeOption({
     required this.label,
     required this.value,
+    required this.icon,
     required this.selected,
   });
 
   final String label;
   final ThemeMode value;
+  final IconData icon;
   final bool selected;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ChoiceChip(
-      label: Text(label),
-      selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => ref.read(themeModeProvider.notifier).setMode(value),
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected
+          ? scheme.primary.withValues(alpha: 0.08)
+          : scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: selected ? scheme.primary : scheme.outlineVariant,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => ref.read(themeModeProvider.notifier).setMode(value),
+        child: Padding(
+          padding: const EdgeInsets.all(9),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
+                  _ThemePreview(mode: value),
+                  if (selected)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 11,
+                          color: scheme.onPrimary,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 15,
+                    color: selected ? scheme.primary : scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ThemePreview extends StatelessWidget {
+  const _ThemePreview({required this.mode});
+
+  final ThemeMode mode;
+
+  static final ColorScheme _lightScheme = AppTheme.light.colorScheme;
+  static final ColorScheme _darkScheme = AppTheme.dark.colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      height: 46,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: switch (mode) {
+        ThemeMode.dark => _swatch(_darkScheme),
+        ThemeMode.light => _swatch(_lightScheme),
+        ThemeMode.system => Row(
+          children: [
+            Expanded(child: _swatch(_lightScheme)),
+            Expanded(child: _swatch(_darkScheme)),
+          ],
+        ),
+      },
+    );
+  }
+
+  Widget _swatch(ColorScheme preview) {
+    return ColoredBox(
+      color: preview.surface,
+      child: Padding(
+        padding: const EdgeInsets.all(7),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: preview.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: preview.onSurface.withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 5),
+            Container(
+              height: 4,
+              decoration: BoxDecoration(
+                color: preview.onSurface.withValues(alpha: 0.18),
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+            const SizedBox(height: 4),
+            FractionallySizedBox(
+              widthFactor: 0.62,
+              alignment: Alignment.centerLeft,
+              child: Container(
+                height: 4,
+                decoration: BoxDecoration(
+                  color: preview.onSurface.withValues(alpha: 0.18),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

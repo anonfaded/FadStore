@@ -78,17 +78,25 @@ Device testing and release steps:
   `/`; `/settings` redirects to `/account`.
 - Desktop web uses `WebSidebar`; below 1000px it becomes the custom two-line
   hamburger drawer. The sidebar header carries the platform dropdown, search,
-  dynamic category chips, Account and the QR card. The top header is only for
-  app details.
+  dynamic category chips, Store/Account at the bottom and the QR card. App
+  details use a compact back + app name/icon bar, a top Get action, a compact
+  fact strip and tight screenshot gutters.
+- Android installs directly. Desktop web keeps QR/download sheets for Android
+  APKs; native desktop builds still download directly.
+- Discord and general Patreon support are global community links in Account and
+  the footer. FadCam Pro management is not in FadStore yet; label it Coming soon
+  and link to the Patreon shop.
 - Android keeps its platform picker in the header and its category chips in the
   body. Web moves both to the sidebar.
 - Web text must stay selectable everywhere, including the sidebar, cards and
   footer. Do not add mouse to `dragDevices` on web. Keep selectable content text
   on `onSurface` so dark-theme selection is white on the theme primary.
-- Pinch zoom is native: Flutter 3.50 configures `maximum-scale=5.0`; the web
-  shell uses a native `InteractiveViewer`. Do not add `touch-action` CSS hacks.
-- The QR uses the brand colour, circular modules/eyes and a circular icon.
-- Hover uses neutral surface colours, never primary/red.
+- Pinch zoom is native: Flutter 3.50 configures `maximum-scale=5.0`. Do not wrap
+  the whole app in an `InteractiveViewer`; it steals two-finger scroll.
+- The QR is a clean square, high-contrast code. Use `pretty_qr_code`; keep
+  scanning contrast first.
+- Hover uses neutral surface colours. Use primary/red only for primary actions
+  and brand accents.
 - App cards are a single tap target. Do not add nested action buttons.
 - English is the only shipping locale. Keep the ARB structure ready for more.
 

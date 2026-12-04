@@ -60,6 +60,9 @@
     }
   },
   "screenshots": "Screenshots",
+  "viewImage": "View image",
+  "previousImage": "Previous image",
+  "nextImage": "Next image",
   "aboutThisApp": "About this app",
   "whatsNew": "What’s new",
   "features": "Features",
@@ -194,6 +197,26 @@
   "dark": "Dark",
   "light": "Light",
   "system": "System",
+  "communitySupport": "Community & support",
+  "discord": "Discord",
+  "discordBody": "Join the community for help and release news.",
+  "supportOnPatreon": "Support the project",
+  "patreonSupportBody": "General donations and memberships.",
+  "fadcamPro": "FadCam Pro",
+  "fadcamProStoreBody": "FadCam Pro management and downloads are coming to FadStore. Until then, get it from the Patreon shop.",
+  "openPatreonShop": "Open Patreon shop",
+  "openDiscordTitle": "Open Discord?",
+  "openPatreonTitle": "Open Patreon?",
+  "openFadcamProTitle": "Open the FadCam Pro shop?",
+  "getAppOnAndroid": "Get {app} on Android",
+  "@getAppOnAndroid": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "scanToInstall": "Scan with your phone camera, or download the APK below.",
   "store": "Store",
   "lastUpdated": "Last updated",
   "notLoadedYet": "Not loaded yet",

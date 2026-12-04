@@ -328,6 +328,24 @@ abstract class AppLocalizations {
   /// **'Screenshots'**
   String get screenshots;
 
+  /// No description provided for @viewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'View image'**
+  String get viewImage;
+
+  /// No description provided for @previousImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous image'**
+  String get previousImage;
+
+  /// No description provided for @nextImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next image'**
+  String get nextImage;
+
   /// No description provided for @aboutThisApp.
   ///
   /// In en, this message translates to:
@@ -801,6 +819,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'System'**
   String get system;
+
+  /// No description provided for @communitySupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Community & support'**
+  String get communitySupport;
+
+  /// No description provided for @discord.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord'**
+  String get discord;
+
+  /// No description provided for @discordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the community for help and release news.'**
+  String get discordBody;
+
+  /// No description provided for @supportOnPatreon.
+  ///
+  /// In en, this message translates to:
+  /// **'Support the project'**
+  String get supportOnPatreon;
+
+  /// No description provided for @patreonSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'General donations and memberships.'**
+  String get patreonSupportBody;
+
+  /// No description provided for @fadcamPro.
+  ///
+  /// In en, this message translates to:
+  /// **'FadCam Pro'**
+  String get fadcamPro;
+
+  /// No description provided for @fadcamProStoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'FadCam Pro management and downloads are coming to FadStore. Until then, get it from the Patreon shop.'**
+  String get fadcamProStoreBody;
+
+  /// No description provided for @openPatreonShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Patreon shop'**
+  String get openPatreonShop;
+
+  /// No description provided for @openDiscordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Discord?'**
+  String get openDiscordTitle;
+
+  /// No description provided for @openPatreonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Patreon?'**
+  String get openPatreonTitle;
+
+  /// No description provided for @openFadcamProTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the FadCam Pro shop?'**
+  String get openFadcamProTitle;
+
+  /// No description provided for @getAppOnAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Get {app} on Android'**
+  String getAppOnAndroid(String app);
+
+  /// No description provided for @scanToInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan with your phone camera, or download the APK below.'**
+  String get scanToInstall;
 
   /// No description provided for @store.
   ///

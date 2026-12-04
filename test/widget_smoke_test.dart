@@ -6,6 +6,9 @@ import 'package:fadstore/features/store/domain/store_models.dart';
 import 'package:fadstore/features/store/presentation/store_providers.dart';
 import 'package:fadstore/features/store/presentation/home_screen.dart';
 import 'package:fadstore/features/store/presentation/widgets/app_card.dart';
+import 'package:fadstore/features/app_detail/presentation/app_detail_screen.dart';
+import 'package:fadstore/shared/sheets/app_download_sheet.dart';
+import 'package:fadstore/shared/widgets/app_qr_code.dart';
 import 'package:fadstore/features/install/presentation/installed_providers.dart';
 import 'package:fadstore/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -148,5 +151,66 @@ void main() {
     expect(find.text('Sample App'), findsWidgets);
     expect(find.text('All platforms'), findsOneWidget);
     expect(find.text('Android'), findsWidgets);
+  });
+
+  testWidgets('app detail shows the current header and facts', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          packageBridgeProvider.overrideWithValue(_FakeBridge(android: true)),
+          installedAppsProvider.overrideWith(_EmptyInstalled.new),
+          storeProvider.overrideWith(() => _FakeStore(_snapshot())),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const AppDetailScreen(appId: 'sample'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sample App'), findsWidgets);
+    expect(find.text('GET'), findsOneWidget);
+    expect(find.text('Version'), findsOneWidget);
+    expect(find.text('About this app'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('app download sheet shows the QR and download action', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => showAppDownloadSheet(
+                  context,
+                  app: _sampleApp(),
+                  variant: _sampleApp().variants.first,
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppQrCode), findsOneWidget);
+    expect(find.text('Download APK'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

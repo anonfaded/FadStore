@@ -40,7 +40,7 @@ class AppTheme {
           brightness: Brightness.dark,
         ).copyWith(
           primary: const Color(0xFFFF4D5A),
-          onPrimary: Colors.black,
+          onPrimary: Colors.white,
           primaryContainer: const Color(0xFF3A0A10),
           onPrimaryContainer: const Color(0xFFFFDADD),
           surface: const Color(0xFF0A0A0A),
@@ -160,13 +160,13 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: scheme.primary,
+        indicatorColor: scheme.surfaceContainerHigh,
         elevation: 0,
         height: 68,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
-            color: selected ? scheme.onPrimary : scheme.onSurfaceVariant,
+            color: selected ? scheme.primary : scheme.onSurfaceVariant,
           );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -174,17 +174,17 @@ class AppTheme {
           return TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: selected ? scheme.primary : scheme.onSurfaceVariant,
+            color: selected ? scheme.onSurface : scheme.onSurfaceVariant,
           );
         }),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: Colors.transparent,
-        indicatorColor: scheme.primary,
-        selectedIconTheme: IconThemeData(color: scheme.onPrimary),
+        indicatorColor: scheme.surfaceContainerHigh,
+        selectedIconTheme: IconThemeData(color: scheme.primary),
         unselectedIconTheme: IconThemeData(color: scheme.onSurfaceVariant),
         selectedLabelTextStyle: TextStyle(
-          color: scheme.primary,
+          color: scheme.onSurface,
           fontWeight: FontWeight.w700,
         ),
         unselectedLabelTextStyle: TextStyle(color: scheme.onSurfaceVariant),

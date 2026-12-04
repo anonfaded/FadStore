@@ -40,6 +40,7 @@ Future<void> showGetAppSheet(BuildContext context) async {
             },
             icon: const Icon(Icons.link_rounded, size: 18),
             label: Text(l10n.copyDownloadLink),
+            style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
           ),
         ],
       ),

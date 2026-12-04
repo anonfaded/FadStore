@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/config/app_config.dart';
 import '../l10n/app_localizations.dart';
+import '../shared/widgets/trackpad_pinch_zoom.dart';
 import 'router.dart';
 import 'theme.dart';
 
@@ -38,14 +39,7 @@ class FadStoreApp extends ConsumerWidget {
       scrollBehavior: const _AppScrollBehavior(),
     );
     if (!kIsWeb) return app;
-    return InteractiveViewer(
-      minScale: 1,
-      maxScale: 3,
-      panEnabled: false,
-      scaleEnabled: true,
-      clipBehavior: Clip.hardEdge,
-      child: app,
-    );
+    return TrackpadPinchZoom(child: app);
   }
 }
 
